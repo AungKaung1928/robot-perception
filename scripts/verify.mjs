@@ -173,7 +173,9 @@ try {
   for (const lang of ['en', 'ja']) {
     for (const hash of ['', '#/', '#/nope']) {
       const p = load(hash, { lang, shot: lang === 'en' && !hash ? 'overview.png' : undefined })
-      const bad = [...p.consoleErrors.map((e) => `console: ${e.slice(-160)}`), ...contents(p.dom)]
+      const bad = [...p.consoleErrors.map((e) => `console: ${e.slice(-160)}`)]
+      if (/class="toc"/.test(p.dom)) bad.push('contents row on the overview (the cards list the chapters)')
+      if (!p.dom.includes(`id="home-start" class="start" href="#/${CHAPTERS[0].id}"`)) bad.push('no start link to chapter 1')
       if (!/id="overview"/.test(p.dom)) bad.push('overview not shown')
       if (/class="chapter"/.test(p.dom)) bad.push('a chapter is open on the overview')
       if (/class="pipe"/.test(p.dom)) bad.push('pipeline diagram on the overview')

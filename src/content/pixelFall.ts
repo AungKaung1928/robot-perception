@@ -1,6 +1,7 @@
 import table from '../data/table_position.json'
 import texture from '../data/texture_shift.json'
 import type { ChapterId } from '../lib/route'
+import type { NodeKind } from './pipeline'
 import type { CameraData, StepId } from '../lib/pixelFall'
 
 // The figure's data file is large, so the component loads it on its own; these are its types and the text beside it.
@@ -132,6 +133,11 @@ export const STEP_TEXT: Record<'en' | 'ja', Record<StepId, StepText>> = {
   },
 }
 
-/** The chapter that explains a step, where one does. */
+/** The chapter that takes a step further, where one does. */
 export const STEP_CHAPTER = (step: StepId, paint: Paint): ChapterId | null =>
-  step === 'scores' && paint === 'painted' ? 'real' : (({ picture: 'camera', scores: 'detect', peaks: 'peaks' }) as Partial<Record<StepId, ChapterId>>)[step] ?? null
+  step === 'scores' && paint === 'painted' ? 'real' : (({ picture: 'camera', scores: 'detect', peaks: 'peaks', boxes: 'map', camera: 'camera' }) as Partial<Record<StepId, ChapterId>>)[step] ?? null
+
+/** What kind of work a step is: the same kinds, in the same colours, as the pipeline on top of every chapter. */
+export const STEP_KIND: Record<StepId, NodeKind> = {
+  picture: 'pixels', cells: 'pixels', scores: 'learned', peaks: 'decode', boxes: 'learned', camera: 'optics', fall: 'output', check: 'eval',
+}

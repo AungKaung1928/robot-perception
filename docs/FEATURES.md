@@ -6,9 +6,9 @@ when any item is broken. Screenshots land in `verify-out/` (not committed).
 
 | Feature | Where | Checked by verify.sh |
 | --- | --- | --- |
-| Overview | `#/`, empty hash, unknown route | overview shown, no chapter open, no diagram; one card per chapter linking to it, each with a number computed from that chapter's data |
+| Overview | `#/`, empty hash, unknown route | overview shown, start link to chapter 1, no chapter open, no diagram, no contents row; one card per chapter linking to it, each with a number computed from that chapter's data |
 | Pixel Fall: one picture from pixels to table positions in 8 steps; Play, scrubber (arrows walk the steps, Home / End), step buttons, 3 pictures, plain or patterned paint | top of the overview | verify.mjs: drawn, one step lit, 3 pictures, no English on the Japanese page, reduced motion opens on step 8; keys.mjs: moves on its own, Pause holds, 6 → 15 peaks with new paint, arrow right → step 5. Without WebGL 2, or after six frames in a row slower than 250 ms, the steps are still pictures |
-| Contents list opens each chapter | `nav` at the top, links `#/<chapter>` | 12 links in reading order on every page; the open chapter is marked `aria-current` |
+| Contents list opens each chapter | `nav` at the top, links `#/<chapter>` | 12 links in reading order on every chapter page; the open chapter is marked `aria-current` |
 | Pipeline diagram on every chapter | top of `#/<chapter>`: Camera → Image → Detector → Heatmap → Peak pick → Coordinates → mAP, one hue per part type, legend once | exactly one node lit; caption names the chapter; Back/Next open the chapters before and after (wrapping); Play present; not on the overview |
 | One chapter per screen | `#/<chapter>` | that chapter alone in `main`; all 12 routes show 12 different titles |
 | How big is one pixel? | `#/camera` | title, a table or control |

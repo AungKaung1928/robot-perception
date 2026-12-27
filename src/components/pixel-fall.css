@@ -8,6 +8,13 @@
   --fall-ink-2: #b3b8be;
   --fall-score: #4fc1b8;
   --fall-net: #ff7a4a;
+  /* The pipeline's kind colours, in their dark-theme values: this room is dark in both themes. */
+  --k-optics: #5cc8e4;
+  --k-pixels: #a9b4c6;
+  --k-learned: #b99cff;
+  --k-decode: #ff8a6b;
+  --k-output: #86d47c;
+  --k-eval: #e8b85a;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -15,11 +22,43 @@
 }
 
 .fall-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 24px;
 }
+.fall-head h1 {
+  grid-column: 1 / -1;
+}
+.fall-head small {
+  font-size: 0.5em;
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: 0;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.fall-head .start {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.start {
+  padding: 9px 18px;
+  border-radius: var(--radius);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.fall-text .start {
+  background: var(--fall-ink);
+  color: var(--room);
+}
+.fall .k-optics { --kind: var(--k-optics); }
+.fall .k-pixels { --kind: var(--k-pixels); }
+.fall .k-learned { --kind: var(--k-learned); }
+.fall .k-decode { --kind: var(--k-decode); }
+.fall .k-output { --kind: var(--k-output); }
+.fall .k-eval { --kind: var(--k-eval); }
 
 .fall-room {
   display: grid;
@@ -40,7 +79,8 @@
 
 .fall-stage {
   grid-area: stage;
-  aspect-ratio: 8 / 7;
+  /* The figure and its controls fit one laptop screen: header, title and step bar take about 400 px. */
+  height: clamp(320px, calc(100vh - 400px), 540px);
   display: grid;
 }
 .fall-view {
@@ -94,7 +134,10 @@
   justify-content: center;
   align-items: flex-start;
   gap: 10px;
-  padding: 24px 20px;
+  padding: 16px 20px;
+}
+.fall-text .fall-count {
+  color: var(--kind);
 }
 .fall-count,
 .fall-label {
@@ -191,15 +234,18 @@
   width: 100%;
   min-height: 40px;
   padding: 6px 4px;
+  border-top: 3px solid var(--kind);
   border-radius: 3px;
   white-space: nowrap;
 }
 .fall-steps .num {
-  color: var(--fall-ink-2);
+  color: var(--kind);
 }
 .fall .fall-steps button[aria-current] {
-  background: var(--room-2);
-  border-color: var(--fall-ink);
+  background: var(--kind);
+  border-color: var(--kind);
+  color: var(--room);
+  font-weight: 600;
 }
 .fall-steps button[aria-current] .num {
   color: inherit;
@@ -245,7 +291,16 @@
     grid-template-areas: 'stage' 'bar' 'text' 'pick';
   }
   .fall-stage {
-    aspect-ratio: 1;
+    height: auto;
+    aspect-ratio: 8 / 7;
+  }
+  .fall-head {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+  .fall-head small {
+    display: block;
+    margin-top: 4px;
   }
   .fall-text {
     /* Room for the longest step, so the page below does not jump while the figure plays. */

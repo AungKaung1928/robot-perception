@@ -1,32 +1,34 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import { PIXEL_FALL_SOURCE, STEP_CHAPTER, STEP_TEXT, TABLE, facts } from '../content/pixelFall'
+import { PIXEL_FALL_SOURCE, STEP_CHAPTER, STEP_KIND, STEP_TEXT, TABLE, facts } from '../content/pixelFall'
 import type { Paint, SceneData, Walkthrough } from '../content/pixelFall'
+import { KIND_LABEL } from '../content/pipeline'
 import { useLang } from '../i18n'
 import { flatDrawer, glDrawer } from '../lib/fallDraw'
 import type { Drawer } from '../lib/fallDraw'
 import { LAST, LAYOUTS, LAYOUT_OF, STEPS, TOWER, WAVES, layout, matrix, msAt, onPicture, onTable, positionAt, ramp, robotCamera, toScreen, viewAt, views } from '../lib/pixelFall'
 import type { Eye, Layout, LayoutId, Rgb, V3 } from '../lib/pixelFall'
 import { CHAPTER_IDS } from '../lib/route'
+import type { ChapterId } from '../lib/route'
 import './pixel-fall.css'
 
 const TEXT = {
   en: {
-    title: 'Pixel Fall', intro: 'Follow one picture through the network, down to millimetres on the table.',
-    fig: 'Animation: the pixels of one picture become scores, boxes and positions on the table', loading: 'Loading the picture…',
+    sub: 'from pixels to pose', intro: 'A robot’s camera gives only colours. Follow one picture through the network, down to millimetres on the table.', start: 'Start chapter 1',
+    fig: 'Pixel Fall, an animation: the pixels of one picture become scores, boxes and positions on the table', loading: 'Loading the picture…',
     play: 'Play', pause: 'Pause', again: 'Play again', next: 'Next step', restart: 'Back to step 1', scrub: 'Position in the animation', step: (i: number) => `Step ${i} of ${STEPS.length}`,
     picture: 'Picture', pictureN: (i: number) => `Picture ${i}`, paint: 'Paint', plain: 'Plain', painted: 'Patterned',
-    network: 'network', truth: 'true position', nothing: 'no match: nothing there, or wrong shape class', grid: 'grid: 50 mm', chapter: (n: number) => `Chapter ${n} explains this step`,
+    network: 'network', truth: 'true position', nothing: 'no match: nothing there, or wrong shape class', grid: 'grid: 50 mm',
     still: '3D is missing or too slow in this browser, so the steps are still pictures.',
     all: `All ${TABLE.pictures.toLocaleString('en')} test pictures: ${TABLE.found.toLocaleString('en')} of ${TABLE.objects.toLocaleString('en')} objects found, median error ${TABLE.median.toFixed(2)} mm, ${TABLE.open.toFixed(2)} mm for objects in full view and ${TABLE.hidden.toFixed(2)} mm for objects at least 30 % hidden. With perfect boxes it is still ${TABLE.perfect.toFixed(2)} mm: the limit is the step from box to table, not the network.`,
     source: 'Data and method',
   },
   ja: {
-    title: 'ピクセル・フォール', intro: '1 枚の画像がネットワークを通り、テーブル上の位置 (mm) になるまでを追います。',
-    fig: 'アニメーション: 1 枚の画像の画素がスコア、ボックス、テーブル上の位置に変わる', loading: '画像を読み込み中…',
+    sub: '画素から姿勢まで', intro: 'ロボットのカメラが出すのは色だけです。1 枚の画像がネットワークを通り、テーブル上の位置 (mm) になるまでを追います。', start: '第 1 章から始める',
+    fig: 'ピクセル・フォール、アニメーション: 1 枚の画像の画素がスコア、ボックス、テーブル上の位置に変わる', loading: '画像を読み込み中…',
     play: '再生', pause: '一時停止', again: 'もう一度再生', next: '次のステップ', restart: 'ステップ 1 に戻る', scrub: 'アニメーションの位置', step: (i: number) => `ステップ ${i} / ${STEPS.length}`,
     picture: '画像', pictureN: (i: number) => `画像 ${i}`, paint: '塗装', plain: '無地', painted: '模様あり',
-    network: 'ネットワーク', truth: '本当の位置', nothing: '一致なし（物体がない、または形の種類が違う）', grid: 'マス目: 50 mm', chapter: (n: number) => `このステップは第 ${n} 章で説明します`,
+    network: 'ネットワーク', truth: '本当の位置', nothing: '一致なし（物体がない、または形の種類が違う）', grid: 'マス目: 50 mm',
     still: 'このブラウザでは 3D が使えないか遅いため、各ステップを静止画で表示します。',
     all: `テスト画像 ${TABLE.pictures.toLocaleString('en')} 枚全体: 物体 ${TABLE.objects.toLocaleString('en')} 個中 ${TABLE.found.toLocaleString('en')} 個を検出、誤差の中央値は ${TABLE.median.toFixed(2)} mm、全体が見える物体で ${TABLE.open.toFixed(2)} mm、30 % 以上隠れた物体で ${TABLE.hidden.toFixed(2)} mm です。完全なボックスを使っても ${TABLE.perfect.toFixed(2)} mm なので、限界はネットワークではなく、ボックスからテーブルへの変換にあります。`,
     source: 'データと方法',
@@ -81,7 +83,7 @@ function useLayouts(d: Walkthrough | null, cam: Eye | null, scene: number, paint
   return ready
 }
 
-export function PixelFall() {
+export function PixelFall({ labels }: { labels: Record<ChapterId, string> }) {
   const lang = useLang()
   const T = TEXT[lang]
   const [d, setD] = useState<Walkthrough | null>(null)
@@ -172,17 +174,18 @@ export function PixelFall() {
   const words = STEP_TEXT[lang][step]
   const chapter = STEP_CHAPTER(step, paint)
   return (
-    <section className="fall" id="pixel-fall" aria-labelledby="fall-title">
+    <section className="fall" id="pixel-fall" aria-labelledby="home-title">
       <div className="fall-head">
-        <h1 id="fall-title">{T.title}</h1>
+        <h1 id="home-title">Robot Perception <small>{T.sub}</small></h1>
         <p>{T.intro}</p>
+        <a id="home-start" className="start" href={`#/${CHAPTER_IDS[0]}`}>{T.start} →</a>
       </div>
       <div className="fall-room" role="group" aria-label={T.fig}>
         <div className="fall-stage" data-step={step} data-pos={pos.toFixed(2)}>
           {d && cam && s && layouts ? <Stage d={d} s={s} paint={paint} cam={cam} layouts={layouts} pos={pos} still={still} flat={flat} setFlat={setFlat} /> : <p className="fall-loading">{T.loading}</p>}
         </div>
-        <div className="fall-text">
-          <p className="fall-count">{T.step(at + 1)}</p>
+        <div className={`fall-text k-${STEP_KIND[step]}`}>
+          <p className="fall-count">{T.step(at + 1)} · {KIND_LABEL[STEP_KIND[step]][lang]}</p>
           <h2>{words.name}</h2>
           {f && (
             <>
@@ -196,7 +199,8 @@ export function PixelFall() {
                   <li className="grid">{T.grid}</li>
                 </ul>
               )}
-              {chapter && <a className="fall-more" href={`#/${chapter}`}>{T.chapter(CHAPTER_IDS.indexOf(chapter) + 1)}</a>}
+              {chapter && <a className="fall-more" href={`#/${chapter}`}>{CHAPTER_IDS.indexOf(chapter) + 1} · {labels[chapter]}</a>}
+              {at === LAST && <a id="fall-start" className="start" href={`#/${CHAPTER_IDS[0]}`}>{T.start} →</a>}
             </>
           )}
         </div>
@@ -206,7 +210,7 @@ export function PixelFall() {
             onKeyDown={onKey} onChange={(e) => seek(Number(e.target.value))} />
           <ol className="fall-steps">
             {STEPS.map((id, i) => (
-              <li key={id}>
+              <li key={id} className={`k-${STEP_KIND[id]}`}>
                 <button id={`fall-${id}`} type="button" aria-current={i === at ? 'step' : undefined} aria-label={`${i + 1} ${STEP_TEXT[lang][id].name}`} onClick={() => go(i)}>
                   <span className="num">{i + 1}</span> <span className="wide">{STEP_TEXT[lang][id].name}</span>
                 </button>

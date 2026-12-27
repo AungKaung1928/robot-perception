@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import raw from '../data/walkthrough.json'
 import css from '../components/pixel-fall.css?raw'
+import page from '../index.css?raw'
 import { STEPS } from '../lib/pixelFall'
 import { CHAPTER_IDS } from '../lib/route'
-import { PAINT_MAP, STEP_CHAPTER, STEP_TEXT, TABLE, facts } from './pixelFall'
+import { NODE_KINDS } from './pipeline'
+import { PAINT_MAP, STEP_CHAPTER, STEP_KIND, STEP_TEXT, TABLE, facts } from './pixelFall'
 import type { Walkthrough } from './pixelFall'
 
 const d = raw as Walkthrough
@@ -51,6 +53,14 @@ describe('step texts', () => {
     expect(near.filter((mm) => mm < 10)).toHaveLength(1) // so the text must not say "no object here"
     expect(STEP_TEXT.en.boxes.text(facts(d, s, 'painted'), 'painted')).toContain('of their class')
   })
+  it('the steps use every kind of the chapter pipeline, in the dark theme colours of the chapters', () => {
+    expect(new Set(Object.values(STEP_KIND))).toEqual(new Set(NODE_KINDS))
+    const dark = page.slice(page.indexOf(":root[data-theme='dark'] {"))
+    for (const k of NODE_KINDS) {
+      const of = (s: string) => s.match(new RegExp(`--k-${k}: (#[0-9a-f]{6});`))![1]
+      expect(of(css), k).toBe(of(dark))
+    }
+  })
   it('links only to chapters that exist', () => {
     for (const id of STEPS) for (const p of PAINTS) {
       const c = STEP_CHAPTER(id, p)
@@ -63,7 +73,7 @@ describe('colours of the dark room', () => {
   const lum = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((a, c, i) => a + c * [0.2126, 0.7152, 0.0722][i], 0)
   const token = (n: string) => css.match(new RegExp(`--${n}: (#[0-9a-f]{6});`))![1]
   it('text and marks meet AA on the room', () => {
-    for (const n of ['fall-ink', 'fall-ink-2', 'fall-score', 'fall-net'])
+    for (const n of [...NODE_KINDS.map((k) => `k-${k}`), 'fall-ink', 'fall-ink-2', 'fall-score', 'fall-net'])
       for (const bg of ['room', 'room-2']) expect((lum(token(n)) + 0.05) / (lum(token(bg)) + 0.05), `${n} on ${bg}`).toBeGreaterThanOrEqual(4.5)
   })
 })

@@ -105,10 +105,12 @@ export default function App() {
     <LangContext.Provider value={lang}>
       <div className="page">
         <header className="top">
-          <p className="brand">Robot Perception</p>
-          <span className="frame-count num" aria-hidden="true">
-            {open ? String(CHAPTER_IDS.indexOf(open) + 1).padStart(2, '0') : '--'} / {String(CHAPTER_IDS.length).padStart(2, '0')}
-          </span>
+          <p className="brand"><a id="home-link" href="#/">Robot Perception</a></p>
+          {open && (
+            <span className="frame-count num" aria-hidden="true">
+              {String(CHAPTER_IDS.indexOf(open) + 1).padStart(2, '0')} / {String(CHAPTER_IDS.length).padStart(2, '0')}
+            </span>
+          )}
           <div className="lang" role="group" aria-label={t.lang}>
             {(['en', 'ja'] as const).map((l) => (
               <button key={l} id={`lang-${l}`} type="button" aria-pressed={lang === l} onClick={() => pick(l)}>
@@ -117,7 +119,8 @@ export default function App() {
             ))}
           </div>
         </header>
-        <nav aria-label={t.contents}>
+        {/* The home screen lists the chapters as cards, so the contents row is for chapter pages. */}
+        {open && <nav aria-label={t.contents}>
           <ol className="toc">
             {CHAPTER_IDS.map((id) => (
               <li key={id}>
@@ -127,7 +130,7 @@ export default function App() {
               </li>
             ))}
           </ol>
-        </nav>
+        </nav>}
         <main>
           {open && Open ? (
             <>

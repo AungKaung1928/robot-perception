@@ -1,12 +1,19 @@
 # Robot Perception
 
-**Live: https://pixels-to-pose.vercel.app** · English / 日本語
+*From pixels to pose*
 
-Course 1, Pixels to Pose: how a robot turns camera pixels into a scored pose, in twelve chapters where every number except the chapter 1 pixel size (a formula) is measured. For example, a 27k-parameter soft-argmax head finds the cube to 0.59 mm median error.
+[![CI](https://github.com/AungKaung1928/robot-perception/actions/workflows/ci.yml/badge.svg)](https://github.com/AungKaung1928/robot-perception/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/github/license/AungKaung1928/robot-perception)](LICENSE)
 
-<img src="docs/media/pixel-fall.webp" width="720" alt="Pixel Fall: the pixels of one picture group into cells, rise into score towers, are cut to six peaks, become boxes, then fall along their camera rays onto the table, where the largest position error, 40.9 mm, is marked; last, the same scene with patterned paint grows false towers">
+How a robot turns camera pixels into object positions, in twelve chapters. Every number is measured, except the chapter 1 pixel size (a formula). English and Japanese.
 
-**Pixel Fall**, on the home page, follows one picture through the network down to millimetres on the table. Each of its 36,864 tiles is a real pixel, each tower a real score of the trained detector, and in the last step every pixel moves along its own camera ray. It stops at the largest error: 40.9 mm, on an object that is 39 % hidden. Switch the paint and the same scene, object for object, gets 15 peaks instead of 6. Over 2,000 test pictures the median position error is 5.27 mm, and 5.29 mm with perfect boxes: the step from box to table is the limit, not the network.
+**Live: https://pixels-to-pose.vercel.app**
+
+<img src="docs/media/pixel-fall.webp" width="720" alt="Pixel Fall: the pixels of one picture group into cells, rise into score towers, are cut to six peaks, become boxes, then fall along their camera rays onto the table, where the largest position error, 40.9 mm, is marked">
+
+The home page follows one picture through the network down to millimetres on the table. Each of its 36,864 tiles is a real pixel, each tower a real score of the trained detector, and in the last step every pixel moves along its own camera ray. It stops at the largest error: 40.9 mm, on an object that is 39 % hidden. Switch the paint and the same scene, object for object, gets 15 peaks instead of 6. Over 2,000 test pictures the median position error is 5.27 mm, and 5.29 mm with perfect boxes: the step from box to table is the limit, not the network.
+
+In chapter 2, a 27k-parameter soft-argmax head finds the cube to 0.59 mm median error.
 
 | Chapter | Number on its card |
 |---|---|
@@ -30,8 +37,8 @@ The numbers come from [mujoco-cube-pose-cnn](https://github.com/AungKaung1928/mu
 Node 22, no GPU.
 
 ```bash
-git clone <this repo URL>
-cd pixels-to-pose
+git clone https://github.com/AungKaung1928/robot-perception.git
+cd robot-perception
 npm ci          # first time only
 npm run dev     # http://localhost:5173
 ```

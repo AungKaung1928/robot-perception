@@ -15,7 +15,7 @@ import type { ChapterId } from '../lib/route'
 
 const TEXT = {
   en: {
-    intro: 'Course 1, Pixels to Pose: seven steps from camera pixels to a scored pose, then four steps with a LiDAR and one on what goes into the training images. Each card shows one number, measured except the pixel size (chapter 1, a formula); open a chapter to change the setting behind it.',
+    intro: 'Seven steps from camera pixels to a scored pose, then four steps with a LiDAR and one on what goes into the training images. Each card shows one number, measured except the pixel size (chapter 1, a formula); open a chapter to change the setting behind it.',
     note: {
       camera: `width one pixel covers on the cube-centre plane ${DEFAULT.d} m from the lens, ${DEFAULT.res} px (pinhole formula)`,
       detect: 'median error: OpenCV with one fitted scalar → learned',
@@ -32,7 +32,7 @@ const TEXT = {
     },
   },
   ja: {
-    intro: 'コース 1「Pixels to Pose」: カメラの画素から評価済みの姿勢までの 7 ステップと、LiDAR を使う 4 ステップ、最後に学習画像の作り方の 1 ステップ。各カードは数値を 1 つ示します (第 1 章の画素サイズは式から計算、他は計測値)。章を開くと、その数値の設定を変えられます。',
+    intro: 'カメラの画素から評価済みの姿勢までの 7 ステップと、LiDAR を使う 4 ステップ、最後に学習画像の作り方の 1 ステップ。各カードは数値を 1 つ示します (第 1 章の画素サイズは式から計算、他は計測値)。章を開くと、その数値の設定を変えられます。',
     note: {
       camera: `レンズから ${DEFAULT.d} m のキューブ中心の平面で、${DEFAULT.res} px のとき 1 画素が覆う幅 (ピンホールの式)`,
       detect: '誤差の中央値: スカラー 1 つをフィットした OpenCV → 学習',
@@ -55,7 +55,7 @@ export function Overview({ title, labels }: { title: string; labels: Record<Chap
   const t = TEXT[lang]
   return (
     <section className="overview" id="overview">
-      <PixelFall />
+      <PixelFall labels={labels} />
       <h2>{title}</h2>
       <p>{t.intro}</p>
       <ol className="ov-grid">
