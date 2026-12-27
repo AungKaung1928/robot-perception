@@ -44,7 +44,7 @@ const TEXT = {
       fusion: `ピッチが ${HEADLINE.rot}° ずれたとき、遠い LiDAR 点が画像上で動く量 (KITTI の実データ)`,
       box: `ヨーが ${CARD.size}° ずれたとき、遠い物体の LiDAR 点がカメラのボックスに残る割合 (KITTI の実データ)`,
       search: `ラベルなしの探索がピッチのキャリブレーションを ${TOL.pitch}° 以内で見つけた、未使用ドライブの数 (ヨーは ${TOL.yaw}° 以内が ${SEARCH.n} 本中 ${SEARCH.yaw} 本、KITTI の実データ)`,
-      ground: `固定の高さの切り口と当てはめた平面で、地面の判定が一致する点の割合 (KITTI の実際の LiDAR スキャン ${SCANS.length} 本)`,
+      ground: `固定の高さのしきい値と当てはめた平面で、地面の判定が一致する点の割合 (KITTI の実際の LiDAR スキャン ${SCANS.length} 本)`,
       augment: `ランダム化したレンダリングでの mAP: 固定の見た目で学習 → 測光拡張を追加 (ランダム化して学習: ${FACTS.randomised.toFixed(2)})`,
     },
   },

@@ -126,7 +126,7 @@ export const STEP_TEXT: Record<'en' | 'ja', Record<StepId, StepText>> = {
       text: () => 'そこで、すべての光線を物体の中ほどの高さの平面までたどります。背の高い物体はカメラから遠ざかる向きに伸びて写ります。' },
     check: { name: '確認', value: (f) => `${f.worst.toFixed(1)} mm`, unit: '最大の誤差',
       text: (f, p) => p === 'painted'
-        ? `確認できる物体は ${f.objects} 個中 ${f.right} 個だけで、誤差もその分だけの値です。塗装ごとに新しい ${PAINT_MAP.pictures} シーンで測ると、検出器の mAP は無地の ${PAINT_MAP.plain.toFixed(2)} から模様ありの ${PAINT_MAP.painted.toFixed(2)} に下がります。`
+        ? `確認できる物体は ${f.objects} 個中 ${f.right} 個だけで、誤差もその物体だけの値です。塗装ごとに新しい ${PAINT_MAP.pictures} シーンで測ると、検出器の mAP は無地の ${PAINT_MAP.plain.toFixed(2)} から模様ありの ${PAINT_MAP.painted.toFixed(2)} に下がります。`
         : f.hidden >= HIDDEN
         ? `この物体は下の部分が隠れています (全体の ${Math.round(f.hidden * 100)} %)。ボックスは残りだけを囲むので中心が画像の上にずれ、上にずれるほど遠い位置になります。`
         : 'この物体はほぼ全体が見えており、ボックスは正確です。残る誤差の原因は 2 つあります。高さの違う物体を 1 つの平面の高さで扱うことと、ボックスの中心と物体の中心が完全には一致しないことです。' },

@@ -20,6 +20,6 @@ describe('per class and by visibility (mujoco-clutter-detect runs/baseline_hard.
   it('class-agnostic AP50 0.82 against 0.70 with the class', () => {
     expect([AP50.agnostic.toFixed(3), AP50.aware.toFixed(3)]).toEqual(['0.823', '0.698'])
     expect(src).toContain('it does not get worse there, it stops')
-    expect(src).toContain('悪くなるのではなく、そこで止まります。')
+    expect(src).toContain('性能が少し下がるのではなく、検出自体が止まります。')
   })
 })
