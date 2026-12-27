@@ -1,8 +1,10 @@
-import { DESKEW, DESKEW_DRIVE, DESKEW_SPEED, NEAR_M, deskew } from './content/deskew'
+import { DESKEW, DESKEW_DRIVE, DESKEW_SPEED, NEAR_M, SPIN_DECIDING, SPIN_PAIRS, SPIN_PARKED, deskew, spin } from './content/deskew'
 import { TOL, signed } from './content/search'
 import { useLang } from './i18n'
 
 const pm = ([m, s]: [number, number]) => `${signed(m)} ± ${s.toFixed(2)}`
+const diff = (d: { mean: number; ci95: number[] }) => `${signed(d.mean, 1)} (${signed(d.ci95[0], 1)} … ${signed(d.ci95[1], 1)})`
+const straight = SPIN_DECIDING.filter((d) => d !== '0046').map((d) => spin(d).none - spin(d).cw)
 const N = {
   drive: DESKEW_DRIVE,
   speed: DESKEW_SPEED.toFixed(1),
@@ -17,6 +19,11 @@ const N = {
   nearSpread: deskew('near', 'none').yaw[1].toFixed(2),
   nearSpreadCw: deskew('near', 'cw').yaw[1].toFixed(2),
   subsets: deskew('all', 'none').subsets,
+  pairs: SPIN_PAIRS,
+  parked: SPIN_PARKED,
+  gainMin: Math.min(...straight).toFixed(1),
+  gainMax: Math.max(...straight).toFixed(1),
+  gainTurn: (spin('0046').none - spin('0046').cw).toFixed(1),
 }
 
 const T = {
@@ -26,8 +33,12 @@ const T = {
     ranges: { all: 'All ranges', near: `Under ${N.near} m` },
     fixes: { none: 'None', cw: 'Clockwise spin', wrong: 'Wrong spin (control)' },
     note: `A spinning LiDAR needs 0.1 s for one sweep, and at ${N.speed} m/s (drive ${N.drive}) the car moves ${N.metres} m in that time. KITTI raw scans are not corrected for it. Moving every point to the camera's trigger time, from the logged speed and yaw rate, shifts the yaw found from ${N.yaw0}° to ${N.yaw1}°, and the same correction with the wrong spin direction doubles the spread between subsets (${N.spreadWrong}° against ${N.spreadCw}°). So the effect is real and small, about 0.1°. It does not explain the other failure on this drive: with only the points under ${N.near} m the search lands at ${N.nearPitch}° of pitch and scatters by ${N.nearSpread}° in yaw, and the correction leaves that as it is (${N.nearPitchCw}°, ${N.nearSpreadCw}°). The cause of that is open.`,
-    caveat: `Mean ± spread over ${N.subsets} subsets of the frames, both edge types, the offset from KITTI's calibration (0 is a perfect find; the test allowed ${TOL.yaw}° of yaw and ${TOL.pitch}° of pitch). Constant speed and yaw rate are assumed within one sweep. One drive. The spin direction used (clockwise seen from above) is the one the wrong-spin control supports on this drive; the KITTI readme describes the rotation as counter-clockwise, and that disagreement is not settled here.`,
+    caveat: `Mean ± spread over ${N.subsets} subsets of the frames, both edge types, the offset from KITTI's calibration (0 is a perfect find; the test allowed ${TOL.yaw}° of yaw and ${TOL.pitch}° of pitch). Constant speed and yaw rate are assumed within one sweep. One drive.`,
     source: 'camera-lidar-perception runs/deskew_0002_both_*.json, score_optimum_both_near15.json',
+    spinTitle: 'Which way does it spin?',
+    spinCols: ['Drive', 'Speed (m/s)', 'Yaw rate (rad/s)', 'Clockwise (mm)', 'No correction (mm)', 'Counter-clockwise (mm)', 'Clockwise minus none, 95 % interval'],
+    spinNote: `The KITTI readme says counter-clockwise, so the scans were asked directly, with the rule written down before scoring. Two scans about 5 m of driving apart get the same correction and are laid onto each other; the right correction leaves the smallest distance between them (${N.pairs} pairs per drive). Clockwise, seen from above, fits best on all four drives, and it beats no correction too, so the stored scans still contain the car's motion. On the three straight, fast drives the gain is only ${N.gainMin} to ${N.gainMax} mm; the turning drive 0046 shows it clearly, with ${N.gainTurn} mm. On the two parked drives (${N.parked.join(', ')}) all three give the same distance, as they must.`,
+    spinSource: 'camera-lidar-perception runs/spin_check.json, docs/SPIN_PLAN.md',
   },
   ja: {
     title: '動きによる歪みが原因か',
@@ -35,12 +46,16 @@ const T = {
     ranges: { all: 'すべての距離', near: `${N.near} m 未満` },
     fixes: { none: 'なし', cw: '時計回りとして補正', wrong: '逆回りとして補正 (対照)' },
     note: `回転式の LiDAR は 1 周に 0.1 秒かかり、${N.speed} m/s (走行 ${N.drive}) ではその間に車が ${N.metres} m 進みます。KITTI raw のスキャンはこれを補正していません。記録された速度とヨーレートを使って、すべての点をカメラの撮影時刻に合わせると、見つかるヨーは ${N.yaw0}° から ${N.yaw1}° に動きます。回転方向を逆にして同じ補正をすると、サブセット間のばらつきが 2 倍になります (${N.spreadWrong}° 対 ${N.spreadCw}°)。つまり効果は本物ですが小さく、0.1° ほどです。この走行のもう 1 つの失敗は、これでは説明できません。${N.near} m 未満の点だけを使うと、探索はピッチ ${N.nearPitch}° に落ち、ヨーは ${N.nearSpread}° ばらつきます。補正してもそのままです (${N.nearPitchCw}°、${N.nearSpreadCw}°)。この原因はまだ分かっていません。`,
-    caveat: `フレームの ${N.subsets} 個のサブセットでの平均 ± ばらつき、エッジは両方の種類、値は KITTI のキャリブレーションからのずれです (0 なら完全に一致。テストの許容はヨー ${TOL.yaw}°、ピッチ ${TOL.pitch}°)。1 周の間、速度とヨーレートは一定と仮定しています。走行は 1 本です。ここで使った回転方向 (上から見て時計回り) は、この走行で逆回転の対照が支持する方です。KITTI の readme は反時計回りと説明していて、この食い違いはここでは解決していません。`,
+    caveat: `フレームの ${N.subsets} 個のサブセットでの平均 ± ばらつき、エッジは両方の種類、値は KITTI のキャリブレーションからのずれです (0 なら完全に一致。テストの許容はヨー ${TOL.yaw}°、ピッチ ${TOL.pitch}°)。1 周の間、速度とヨーレートは一定と仮定しています。走行は 1 本です。`,
     source: 'camera-lidar-perception runs/deskew_0002_both_*.json、score_optimum_both_near15.json',
+    spinTitle: 'どちら向きに回るのか',
+    spinCols: ['走行', '速度 (m/s)', 'ヨーレート (rad/s)', '時計回り (mm)', '補正なし (mm)', '反時計回り (mm)', '時計回り − 補正なし、95 % 区間'],
+    spinNote: `KITTI の readme は反時計回りと説明しています。そこで、判定の規則を採点の前に書いておき、スキャンそのもので確かめました。約 5 m 走る間隔の 2 つのスキャンに同じ補正をかけて重ね合わせると、正しい補正のときに両者の距離が最も小さくなります (走行ごとに ${N.pairs} 組)。4 本の走行すべてで、上から見て時計回りが最もよく合いました。補正なしよりもよく合うので、保存されているスキャンには車の動きによる歪みが残っています。まっすぐ速く走る 3 本では差は ${N.gainMin}〜${N.gainMax} mm しかありませんが、曲がりの多い走行 0046 では ${N.gainTurn} mm とはっきり出ます。駐車中の 2 本 (${N.parked.join('、')}) では、当然ながら 3 つとも同じ距離になります。`,
+    spinSource: 'camera-lidar-perception runs/spin_check.json、docs/SPIN_PLAN.md',
   },
 }
 
-/** Chapter 10: sweep motion compensation on the fast drive, with a wrong-spin control and a near-only variant. */
+/** Chapter 10: sweep motion compensation on the fast drive, with a wrong-spin control and a near-only variant, then the direct test of the spin direction. */
 export function SearchDeskew() {
   const t = T[useLang()]
   return (
@@ -74,6 +89,39 @@ export function SearchDeskew() {
       <p className="muted">
         <a href="https://github.com/AungKaung1928/camera-lidar-perception" lang="en">
           {t.source}
+        </a>
+      </p>
+      <h3 id="sr-spin-h">{t.spinTitle}</h3>
+      <div className="table-scroll">
+        <table className="fu-table" id="sr-spin" aria-labelledby="sr-spin-h">
+          <thead>
+            <tr>
+              {t.spinCols.map((c, i) => (
+                <th key={c} scope="col" className={i > 0 ? 'num' : undefined}>
+                  {c}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {SPIN_DECIDING.map(spin).map((d) => (
+              <tr key={d.drive}>
+                <th scope="row">{d.drive}</th>
+                <td className="num">{d.speed.toFixed(1)}</td>
+                <td className="num">{d.yawRate.toFixed(2)}</td>
+                <td className="num">{d.cw.toFixed(1)}</td>
+                <td className="num">{d.none.toFixed(1)}</td>
+                <td className="num">{d.ccw.toFixed(1)}</td>
+                <td className="num">{diff(d.cwMinusNone)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="muted">{t.spinNote}</p>
+      <p className="muted">
+        <a href="https://github.com/AungKaung1928/camera-lidar-perception/blob/main/docs/SPIN_PLAN.md" lang="en">
+          {t.spinSource}
         </a>
       </p>
     </section>

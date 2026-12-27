@@ -5,7 +5,7 @@ import cw from '../data/search/deskew_0002_both_spin1.json'
 import wrong from '../data/search/deskew_0002_both_spin-1.json'
 import nearCw from '../data/search/deskew_0002_both_near15_spin1.json'
 import nearWrong from '../data/search/deskew_0002_both_near15_spin-1.json'
-import { DESKEW, DESKEW_SPEED, NEAR_M, deskew } from './deskew'
+import { DESKEW, DESKEW_SPEED, NEAR_M, SPIN, SPIN_DECIDING, SPIN_PAIRS, SPIN_PARKED, deskew, spin } from './deskew'
 
 describe('sweep motion correction on drive 0002 (camera-lidar-perception runs/deskew_0002_both_*.json)', () => {
   it('six rows as the source README prints them: yaw and pitch found, mean +- spread', () => {
@@ -34,11 +34,42 @@ describe('sweep motion correction on drive 0002 (camera-lidar-perception runs/de
     expect(src).toContain('So the effect is real and small, about 0.1°.')
     expect(src).toContain('つまり効果は本物ですが小さく、0.1° ほどです。')
   })
-  it('the spin direction is stated as the one the control supports, not as a fact about the sensor', () => {
-    // the control: the clockwise timing lands nearer 0 in yaw and scatters less than the opposite one
+  it('the clockwise timing lands nearer 0 in yaw and scatters less than the opposite one', () => {
     expect(Math.abs(deskew('all', 'cw').yaw[0])).toBeLessThan(Math.abs(deskew('all', 'wrong').yaw[0]))
     expect(deskew('all', 'cw').yaw[1]).toBeLessThan(deskew('all', 'wrong').yaw[1])
-    expect(src).toContain('is the one the wrong-spin control supports on this drive; the KITTI readme describes the rotation as counter-clockwise')
-    expect(src).toContain('この走行で逆回転の対照が支持する方です。KITTI の readme は反時計回りと説明していて')
+  })
+})
+
+describe('spin direction (camera-lidar-perception runs/spin_check.json)', () => {
+  it('rows as the source README prints them: clockwise, none, counter-clockwise', () => {
+    expect(SPIN_DECIDING.map(spin).map((d) => `${d.drive} ${d.speed.toFixed(1)} ${d.yawRate.toFixed(2)} | ${d.cw.toFixed(1)} ${d.none.toFixed(1)} ${d.ccw.toFixed(1)}`)).toEqual([
+      '0002 10.4 0.04 | 48.4 49.2 51.5',
+      '0001 9.7 0.01 | 41.3 41.8 42.7',
+      '0013 11.7 0.02 | 51.7 52.9 55.3',
+      '0046 3.7 0.19 | 39.8 63.2 85.4',
+    ])
+    expect([SPIN.length, SPIN_PAIRS]).toEqual([7, 20])
+  })
+  it('the rule holds: clockwise is the lowest point of the curve and both intervals stay below 0 on all four drives', () => {
+    for (const d of SPIN_DECIDING.map(spin)) {
+      expect(d.best).toBe(1)
+      expect(d.cwMinusNone.ci95[1]).toBeLessThan(0)
+      expect(d.cwMinusCcw.ci95[1]).toBeLessThan(0)
+    }
+  })
+  it('parked: the three corrections agree within 0.05 mm, and both intervals include 0', () => {
+    for (const d of SPIN_PARKED.map(spin)) {
+      expect(d.speed).toBeLessThan(0.05)
+      expect(Math.max(d.cw, d.none, d.ccw) - Math.min(d.cw, d.none, d.ccw)).toBeLessThan(0.05)
+      for (const c of [d.cwMinusNone.ci95, d.cwMinusCcw.ci95]) expect(c[0] < 0 && c[1] > 0).toBe(true)
+    }
+  })
+  it('the text states the measured result in both languages, and no longer calls it open', () => {
+    expect(src).toContain('Clockwise, seen from above, fits best on all four drives')
+    expect(src).toContain('4 本の走行すべてで、上から見て時計回りが最もよく合いました')
+    expect(src).not.toContain('not settled here')
+    expect(src).not.toContain('ここでは解決していません')
+    const gain = ['0002', '0001', '0013'].map((d) => spin(d).none - spin(d).cw)
+    expect([Math.min(...gain).toFixed(1), Math.max(...gain).toFixed(1), (spin('0046').none - spin('0046').cw).toFixed(1)]).toEqual(['0.5', '1.2', '23.4'])
   })
 })

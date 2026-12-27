@@ -1160,3 +1160,8 @@ td.num {
   fill: var(--ink);
   opacity: 0.14;
 }
+
+/* Japanese breaks between any two characters: keep the label column from collapsing on a phone. */
+#sr-deskew td:not(.num) {
+  min-width: 7.5em;
+}

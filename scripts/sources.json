@@ -344,6 +344,11 @@
     "commit": "6057efd1dcd4bc3978e42dbd7c5f031dade4dfe3",
     "path": "runs/score_optimum_oriented.json"
   },
+  "search/spin_check.json": {
+    "repo": "AungKaung1928/camera-lidar-perception",
+    "commit": "b55d39a3b9ae05aea7d8940c35eef56e7a2949b4",
+    "path": "runs/spin_check.json"
+  },
   "table_position.json": {
     "repo": "AungKaung1928/mujoco-clutter-detect",
     "commit": "79ec0103c18d8d24f1f3733daf4d5d21716dbae7",
