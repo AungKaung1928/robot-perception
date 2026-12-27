@@ -3,7 +3,7 @@ import src from '../GroundChapter.tsx?raw'
 import readme from '../../README.md?raw'
 import sources from '../../scripts/sources.json'
 import raw from '../data/ground/kitti6_r1.json'
-import { BAND_M, CARD, CUT_Z, ITERATIONS, MOUNT_M, PITCH, SCANS, STEPS_M, TIMING, crossM, range, riseM, scan } from './ground'
+import { BAND_M, BAND_USED_M, CARD, CUT_Z, ITERATIONS, MOUNT_M, PITCH, SCANS, STEPS_M, TIMING, crossM, range, riseM, scan } from './ground'
 import { VALUE } from './overview'
 
 const one = (v: [number, number], digits: number) => v.map((x) => x.toFixed(digits)).join(' ')
@@ -82,6 +82,13 @@ describe('what the chapter, the card and the README print', () => {
   it('“about 1 ground point in 6” follows from the agreement', () => {
     const mean = SCANS.reduce((a, s) => a + s.agree, 0) / SCANS.length
     expect(Math.round(1 / (1 - mean))).toBe(6)
+  })
+  it('the band is used up after 11 m at 1° and 6 m at 2°, and the tilted scans cross in that range', () => {
+    expect(BAND_USED_M).toEqual([11, 6])
+    for (const s of SCANS) {
+      expect(crossM(s)).toBeGreaterThan(BAND_USED_M[1])
+      expect(crossM(s)).toBeLessThan(BAND_USED_M[0])
+    }
   })
   it('both data files come from one commit of the source repo', () => {
     const mine = Object.entries(sources).filter(([name]) => name.startsWith('ground/'))

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BAND_M, CUT_Z, ITERATIONS, MOUNT_M, PITCH, SCANS, STEPS_M, crossM, range, riseM, scan } from './content/ground'
+import { BAND_M, BAND_USED_M, CUT_Z, ITERATIONS, MOUNT_M, PITCH, SCANS, STEPS_M, crossM, range, riseM, scan } from './content/ground'
 import { useLang } from './i18n'
 
 const W = 640
@@ -20,6 +20,8 @@ const N = {
   scans: SCANS.length,
   band: BAND_M,
   mount: MOUNT_M,
+  usedAt1: BAND_USED_M[0],
+  usedAt2: BAND_USED_M[1],
   cut: Math.abs(CUT_Z),
   cutShare: span(range((s) => s.cut.share * 100), 1),
   planeShare: span(range((s) => s.plane.share * 100), 1),
@@ -57,7 +59,7 @@ const T = {
     rise: (d: number) => `Ground rises over ${d} m`,
     bands: 'That rise, in bands of the cut',
     cross: 'Ground reaches the cut height at',
-    rule: `Rise = distance × tan(tilt). The cut allows a band of ${N.band} m above a flat road ${N.mount} m under the sensor, so a tilt of a degree or two uses up the band within a few metres.`,
+    rule: `Rise = distance × tan(tilt). The cut allows a band of ${N.band} m above a flat road ${N.mount} m under the sensor, so a tilt of 1° uses up the band after about ${N.usedAt1} m, and 2° after about ${N.usedAt2} m.`,
     table: (n: number) => `${n} real scans, both methods`,
     cols: ['Scan', 'Ground, height cut', 'Ground, plane fit', 'Agreement', 'Plane tilt', 'Time, cut', 'Time, plane fit'],
     note: `Both methods call about half of every scan ground (${N.cutShare} % and ${N.planeShare} %), yet they agree on only ${N.agree} of those points: about 1 ground point in ${N.oneIn} is ground for one method and not for the other. The fitted plane lies ${N.height} m under the sensor, tilted ${N.tilt}° from the sensor’s horizontal, and a fixed cut cannot follow a tilt. The plane fit costs ${N.planeMs} ms a scan against ${N.cutMs} ms. There are no labels here, so this shows where the two differ, not which one is right.`,
@@ -82,7 +84,7 @@ const T = {
     rise: (d: number) => `${d} m 先で地面が上がる量`,
     bands: 'その量はしきい値の余裕の何倍か',
     cross: '地面がしきい値の高さに届く距離',
-    rule: `上がる量 = 距離 × tan(傾き)。しきい値は、センサーの ${N.mount} m 下にある平らな道路より ${N.band} m 高く置き、その分を余裕としています。傾きが 1〜2 度あると、数メートルでその余裕を使い切ります。`,
+    rule: `上がる量 = 距離 × tan(傾き)。しきい値は、センサーの ${N.mount} m 下にある平らな道路より ${N.band} m 高く置き、その分を余裕としています。傾きが 1° なら約 ${N.usedAt1} m、2° なら約 ${N.usedAt2} m でその余裕を使い切ります。`,
     table: (n: number) => `実際のスキャン ${n} 本での 2 つの方法`,
     cols: ['スキャン', '地面 (高さのしきい値)', '地面 (平面の当てはめ)', '一致', '平面の傾き', '時間 (しきい値)', '時間 (平面)'],
     note: `どちらの方法も各スキャンの約半分を地面とします (${N.cutShare} % と ${N.planeShare} %)。それでも一致するのはその点の ${N.agree} だけです。地面の点のおよそ ${N.oneIn} 個に 1 個は、片方の方法でだけ地面になります。当てはめた平面はセンサーの ${N.height} m 下にあり、センサーの水平から ${N.tilt}° 傾いています。固定のしきい値は傾きに追従できません。平面の当てはめは 1 スキャンあたり ${N.planeMs} ms、しきい値は ${N.cutMs} ms です。ここにはラベルがないので、分かるのは 2 つの方法の違いであり、どちらが正しいかではありません。`,

@@ -39,6 +39,8 @@ export const range = (f: (s: Scan) => number): [number, number] => [Math.min(...
 
 /** Height the ground gains over `distM` metres in the direction a plane tilted by `tiltDeg` rises fastest. */
 export const riseM = (tiltDeg: number, distM: number) => distM * Math.tan((tiltDeg * Math.PI) / 180)
+/** Distance (whole metres) at which a tilt of 1° and of 2° has used up the band, on a road at the nominal height. */
+export const BAND_USED_M = [1, 2].map((t) => Math.round(BAND_M / riseM(t, 1)))
 /** Distance at which that ground reaches the cut height, so the cut starts to keep it as an obstacle. */
 export const crossM = (s: Scan) => (s.heightM + CUT_Z) / Math.tan((s.tiltDeg * Math.PI) / 180)
 
