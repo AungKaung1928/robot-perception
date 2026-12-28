@@ -124,6 +124,7 @@ try {
 
   // The other page keys: right on the overview, H, L (language and <html lang>), Escape out of a slider, none with Ctrl held.
   await open('#/')
+  const line = await js(`document.querySelector('.page-keys').getBoundingClientRect().height`)
   await press('ArrowRight')
   const first = await js('location.hash')
   const langs = [await js('document.documentElement.lang')]
@@ -143,6 +144,7 @@ try {
   await js(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'l', ctrlKey: true })) && window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', repeat: true }))`)
   await sleep(150)
   report('page keys: right on the overview, L twice, H, Escape leaves a slider, Ctrl and a held key do nothing', [
+    ...(line > 0 ? [] : ['the line that names the keys is hidden']),
     ...(first === '#/camera' ? [] : [`right on the overview: ${first}`]),
     ...(langs[0] !== langs[1] && langs[0] === langs[2] ? [] : [`languages ${langs.join(' → ')}`]),
     ...(homeKey === '#/' ? [] : [`H went to ${homeKey}`]),

@@ -1005,7 +1005,7 @@ td.num {
   color: var(--ink-3);
   font-size: var(--step--1);
 }
-@media (hover: none) {
+@media (hover: none) and (pointer: coarse) {
   .page-keys {
     display: none;
   }
