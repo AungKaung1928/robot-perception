@@ -11,7 +11,7 @@
   },
   "box_fusion.json": {
     "repo": "AungKaung1928/camera-lidar-perception",
-    "commit": "769baadf7558bed49ac7f852015bee3d035412bc",
+    "commit": "a2cfef618d040286e4d3f14537ae0983352f4f94",
     "path": "runs/box_fusion.json"
   },
   "calib_sensitivity.json": {

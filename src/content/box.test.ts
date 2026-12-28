@@ -35,26 +35,26 @@ describe('measured file (camera-lidar-perception runs/box_fusion.json)', () => {
   it('summary table as printed (source README object-level table, plus the depth columns)', () => {
     expect(TABLE_ROWS.map(([a, s]) => boxRow(a, s)).map((r) => [r.axis, r.size, ...r.kept.map((v) => v.toFixed(3)), ...r.depthErr.map((v) => v.toFixed(2))])).toEqual([
       ['none', 0, '0.998', '1.000', '0.59', '0.54'],
-      ['yaw', 1, '0.963', '0.824', '0.73', '0.38'],
-      ['yaw', -1, '0.960', '0.824', '0.63', '0.85'],
-      ['pitch', 1, '0.938', '0.814', '0.37', '3.46'],
-      ['pitch', -1, '0.957', '0.763', '1.14', '0.39'],
-      ['yaw', 2, '0.822', '0.589', '1.26', '0.83'],
-      ['yaw', -2, '0.825', '0.569', '1.07', '4.87'],
-      ['tx', 0.1, '0.997', '0.995', '0.59', '0.51'],
-      ['tx', -0.1, '0.997', '0.991', '0.53', '0.64'],
+      ['yaw', 1, '0.938', '0.824', '0.73', '0.38'],
+      ['yaw', -1, '0.961', '0.824', '0.63', '0.85'],
+      ['pitch', 1, '0.940', '0.814', '0.37', '3.46'],
+      ['pitch', -1, '0.950', '0.763', '1.14', '0.39'],
+      ['yaw', 2, '0.779', '0.589', '1.26', '0.83'],
+      ['yaw', -2, '0.820', '0.569', '1.07', '4.87'],
+      ['tx', 0.1, '0.987', '0.995', '0.59', '0.51'],
+      ['tx', -0.1, '0.998', '0.991', '0.53', '0.64'],
     ])
   })
   it('rotation costs far objects more: every yaw and pitch size, both signs', () => {
     for (const r of boxRows.filter((x) => x.axis === 'yaw' || x.axis === 'pitch')) expect(r.kept[1]).toBeLessThan(r.kept[0])
   })
-  it('note: at 2 degrees of yaw 41 and 43 % of a far object leave the box, 18 and 18 % of a near one', () => {
+  it('note: at 2 degrees of yaw 41 and 43 % of a far object leave the box, 22 and 18 % of a near one', () => {
     const lost = (s: number, i: number) => 100 - pct(boxRow('yaw', s).kept[i])
-    expect([lost(2, 1), lost(-2, 1), lost(2, 0), lost(-2, 0)]).toEqual([41, 43, 18, 18])
+    expect([lost(2, 1), lost(-2, 1), lost(2, 0), lost(-2, 0)]).toEqual([41, 43, 22, 18])
   })
-  it('note: a sideways offset keeps about the same share near and far (within 2 points), over 99 % at 10 cm', () => {
+  it('note: a sideways offset keeps about the same share near and far (within 2 points), over 98 % at 10 cm', () => {
     for (const r of boxRows.filter((x) => x.axis === 'tx')) expect(Math.abs(r.kept[0] - r.kept[1])).toBeLessThan(0.02)
-    for (const s of [0.1, -0.1]) for (const v of boxRow('tx', s).kept) expect(v).toBeGreaterThan(0.99)
+    for (const s of [0.1, -0.1]) for (const v of boxRow('tx', s).kept) expect(v).toBeGreaterThan(0.98)
   })
   it('note: far-object depth is 0.54 m off with no error, 3.46 m at +1 degree of pitch, 0.39 m at -1 degree', () => {
     expect([boxRow('none', 0), boxRow('pitch', 1), boxRow('pitch', -1)].map((r) => r.depthErr[1].toFixed(2))).toEqual(['0.54', '3.46', '0.39'])
@@ -62,7 +62,7 @@ describe('measured file (camera-lidar-perception runs/box_fusion.json)', () => {
 })
 
 describe('what the chapter and the README print', () => {
-  it('overview card and README row: 59 % of a far object stays at 2 degrees of yaw, 82 % under 20 m', () => {
+  it('overview card and README row: 59 % of a far object stays at 2 degrees of yaw, 78 % under 20 m', () => {
     const r = boxRow(CARD.axis, CARD.size)
     expect(VALUE.box).toBe('59 %')
     expect(readme).toContain(`| 9. What the box keeps | ${pct(r.kept[1])} % of a far object's LiDAR points still land in its camera box at ${CARD.size}° of yaw error (${pct(r.kept[0])} % under ${SPLIT_M} m; real KITTI drive) |`)

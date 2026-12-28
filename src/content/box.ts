@@ -15,7 +15,7 @@ export const rangeOf = (z: number) => (z < SPLIT_M ? 0 : 1)
 export interface BoxRow {
   axis: BoxAxis | 'none'
   size: number // signed: degrees for a rotation, metres for a translation
-  kept: [number, number] // mean share of the object's own points still inside its box: near, far
+  kept: [number, number] // mean share of the object's own points, those in the image without the error, still inside its box: near, far
   depthErr: [number, number] // median error of the box's median LiDAR depth, metres: near, far
 }
 export const boxRows: BoxRow[] = []
