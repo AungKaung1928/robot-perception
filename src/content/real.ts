@@ -3,7 +3,10 @@
 // src/data/ap_by_iou.json is a byte copy of the source file; SOURCE pins where it came from and real.test.ts its hash.
 import data from '../data/ap_by_iou.json'
 import gap from '../data/real_hope_gap.json'
+import tableTexl from '../data/real_hope_table.json'
+import tableHard from '../data/real_hope_table_hard.json'
 import retrained from '../data/real_hope_texl.json'
+import seed1 from '../data/real_hope_texl_s1.json'
 import tex from '../data/texture_shift.json'
 import texTable from '../data/texture_shift_table.json'
 import texAfter from '../data/texture_shift_texl.json'
@@ -74,3 +77,15 @@ export const retrain = [
 ] as const
 export const RETRAIN_CI = retrained.paired.ci95_by_scene.map((v) => v.toFixed(4))
 export const RETRAIN_TEXTURED = [tex.regimes.texl.agnostic_mAP, texAfter.regimes.texl.agnostic_mAP].map((v) => v.toFixed(4))
+
+// Which half of the textured renders helps: a control trained with the textured table and plain-colour objects, on the same
+// 50 photos, and the textured training again with seed 1. Differences of class-agnostic mAP, paired on the same scene draws.
+export const CONTROL_SHA256 = {
+  'real_hope_table.json': '840c660cbd32e6827d5e125ee3113f546c8ff4ce6c300f5ee8c912c3f5ffe672',
+  'real_hope_table_hard.json': 'd334002b249ed2453360f4cb3629a7d6f87e2529087040aed9cb1e662a516572',
+  'real_hope_texl_s1.json': 'fe94bdf10ad88d426463654d120d104a6a1a4c69a99f93c99ba6adf6d49ee284',
+}
+const signed = (v: number) => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(4)}`
+const gain = (p: typeof tableHard.paired) => ({ d: signed(p.agnostic_mAP_difference), lo: p.ci95_by_scene[0].toFixed(4).replace('-', '−'), hi: p.ci95_by_scene[1].toFixed(4) })
+export const CONTROL = { table: gain(tableHard.paired), labels: gain(tableTexl.paired), seed1: gain(seed1.paired) }
+export type Control = typeof CONTROL

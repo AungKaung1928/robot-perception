@@ -244,10 +244,25 @@
     "commit": "6f584a0a3d61b8c0fce3f02da53c6a37d7b511e8",
     "path": "runs/real_hope_gap.json"
   },
+  "real_hope_table.json": {
+    "repo": "AungKaung1928/mujoco-clutter-detect",
+    "commit": "038d84e644a1cebe638db76b27d567bef4c4640c",
+    "path": "runs/real_hope_table.json"
+  },
+  "real_hope_table_hard.json": {
+    "repo": "AungKaung1928/mujoco-clutter-detect",
+    "commit": "038d84e644a1cebe638db76b27d567bef4c4640c",
+    "path": "runs/real_hope_table_hard.json"
+  },
   "real_hope_texl.json": {
     "repo": "AungKaung1928/mujoco-clutter-detect",
     "commit": "381783adacbc73c4e05a8d4dc9c9a118a99c35c1",
     "path": "runs/real_hope_texl.json"
+  },
+  "real_hope_texl_s1.json": {
+    "repo": "AungKaung1928/mujoco-clutter-detect",
+    "commit": "f8424f49c1e096c4a89ef00835824945b1efb08e",
+    "path": "runs/real_hope_texl_s1.json"
   },
   "render_detail.json": {
     "repo": "AungKaung1928/mujoco-clutter-detect",

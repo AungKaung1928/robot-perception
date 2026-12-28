@@ -5,10 +5,13 @@ import gapRaw from '../data/real_hope_gap.json?raw'
 import texRaw from '../data/texture_shift.json?raw'
 import tableRaw from '../data/texture_shift_table.json?raw'
 import retrainRaw from '../data/real_hope_texl.json?raw'
+import controlRaw from '../data/real_hope_table.json?raw'
+import controlHardRaw from '../data/real_hope_table_hard.json?raw'
+import seed1Raw from '../data/real_hope_texl_s1.json?raw'
 import texAfterRaw from '../data/texture_shift_texl.json?raw'
 import readme from '../../README.md?raw'
 import realSrc from '../RealChapter.tsx?raw'
-import { COUNTS, IOU_THRS, RETRAIN_CI, RETRAIN_SOURCE, RETRAIN_TEXTURED, SOURCE, TEX_RENDERS, WHY_SOURCE, realGap, retrain, why } from './real'
+import { CONTROL, CONTROL_SHA256, COUNTS, IOU_THRS, RETRAIN_CI, RETRAIN_SOURCE, RETRAIN_TEXTURED, SOURCE, TEX_RENDERS, WHY_SOURCE, realGap, retrain, why } from './real'
 
 const mean = (a: number[]) => a.reduce((s, v) => s + v, 0) / a.length
 
@@ -86,6 +89,23 @@ describe('trained again on textured renders (runs/real_hope_texl.json, runs/text
   it('file hashes', async () => {
     expect(await sha(retrainRaw)).toBe(RETRAIN_SOURCE.sha256['real_hope_texl.json'])
     expect(await sha(texAfterRaw)).toBe(RETRAIN_SOURCE.sha256['texture_shift_texl.json'])
+  })
+  it('control and second seed: hashes, the printed differences, and the same differences from the scores themselves', async () => {
+    const raws = { 'real_hope_table.json': controlRaw, 'real_hope_table_hard.json': controlHardRaw, 'real_hope_texl_s1.json': seed1Raw }
+    for (const [name, text] of Object.entries(raws)) expect(await sha(text)).toBe(CONTROL_SHA256[name as keyof typeof CONTROL_SHA256])
+    expect(CONTROL).toEqual({
+      table: { d: '+0.0028', lo: '−0.0096', hi: '0.0164' },
+      labels: { d: '+0.0315', lo: '0.0139', hi: '0.0514' },
+      seed1: { d: '+0.0380', lo: '0.0187', hi: '0.0594' },
+    })
+    for (const [text, high, low] of [[controlRaw, 'det_texl_none.pt', 'det_table_none.pt'], [controlHardRaw, 'det_table_none.pt', 'det_hard_none.pt'], [seed1Raw, 'det_texl_s1.pt', 'det_hard_none.pt']]) {
+      const { models, paired } = JSON.parse(text)
+      expect([paired.minuend, paired.subtrahend]).toEqual([high, low])
+      expect(models[high].agnostic_mAP - models[low].agnostic_mAP).toBeCloseTo(paired.agnostic_mAP_difference, 4)
+    }
+    // the 'textured' and 'plain' models are the ones of the table above
+    expect(JSON.parse(controlRaw).models['det_texl_none.pt'].agnostic_mAP).toBe(retrain[0].after)
+    expect(JSON.parse(controlHardRaw).models['det_hard_none.pt'].agnostic_mAP).toBe(retrain[0].before)
   })
   it('table and note as printed', () => {
     expect(retrain.map((r) => [r.id, r.before.toFixed(4), r.after.toFixed(4)])).toEqual([

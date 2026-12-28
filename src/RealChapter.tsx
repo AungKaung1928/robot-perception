@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { COUNTS, RETRAIN_CI, RETRAIN_TEXTURED, TEX_RENDERS, realGap, retrain, why } from './content/real'
+import { CONTROL, COUNTS, RETRAIN_CI, RETRAIN_TEXTURED, TEX_RENDERS, realGap, retrain, why } from './content/real'
+import type { Control } from './content/real'
 import { Replay } from './components/Replay'
 import { useAutoplay } from './lib/autoplay'
 import { THRESHOLDS } from './lib/iou'
@@ -46,8 +47,10 @@ const T = {
       plain: 'Plain-colour renders, class must match',
     },
     retrainNote: ([lo, hi]: string[], [s0, s1]: string[]) =>
-      `Better, and still not usable. The gain in the first row is between ${lo} and ${hi} (95 %, whole photo scenes resampled). On textured renders the class-ignored score went from ${s0} to ${s1}, but the photos hardly followed, so most of the gap is something else. The new renders have textures on the table too, so this does not show which change helped. One training seed; the photos were scored once, under a rule written before the training.`,
-    source: 'mujoco-clutter-detect docs/RESULTS.md Step 7 and runs/ap_by_iou.json, texture_shift.json, texture_shift_table.json, real_hope_gap.json, real_hope_texl.json, texture_shift_texl.json',
+      `Better, and still not usable. The gain in the first row is between ${lo} and ${hi} (95 %, whole photo scenes resampled). On textured renders the class-ignored score went from ${s0} to ${s1}, but the photos hardly followed, so most of the gap is something else.`,
+    controlNote: ({ table, labels, seed1 }: Control) =>
+      `The new renders changed the table and the objects at once, so a control was trained with the textured table and plain objects. On the photos it shows no gain over plain-colour training (${table.d}, ${table.lo} to ${table.hi}); the labels on the objects add ${labels.d} to the control (${labels.lo} to ${labels.hi}). This comparison has one training seed each, on the photos that had already been used to choose the texture: a lead, not a confirmed cause. A second seed of the textured training repeats its gain (${seed1.d}, ${seed1.lo} to ${seed1.hi}). The three detectors trained on textured renders were each scored on the photos once, under a rule written before their training.`,
+    source: 'mujoco-clutter-detect docs/RESULTS.md Step 7 and runs/ap_by_iou.json, texture_shift.json, texture_shift_table.json, real_hope_gap.json, real_hope_texl.json, real_hope_table.json, real_hope_table_hard.json, real_hope_texl_s1.json, texture_shift_texl.json',
   },
   ja: {
     eyebrow: 'シミュレーションから実世界へ',
@@ -87,8 +90,10 @@ const T = {
       plain: '単色のレンダリング、クラスも一致',
     },
     retrainNote: ([lo, hi]: string[], [s0, s1]: string[]) =>
-      `改善しましたが、まだ実用にはなりません。1 行目の改善幅は ${lo} から ${hi} です (95 %、写真のシーン単位で再抽出)。テクスチャ付きレンダリングではクラス無視のスコアが ${s0} から ${s1} に上がりましたが、写真ではわずかしか上がらず、差の大部分は別の原因です。新しいレンダリングではテーブルにもテクスチャがあるため、どちらの変更が効いたかは分かりません。学習シードは 1 つです。写真での評価は、学習前に書いた判定ルールに従って 1 回だけ行いました。`,
-    source: 'mujoco-clutter-detect docs/RESULTS.md Step 7 と runs/ap_by_iou.json、texture_shift.json、texture_shift_table.json、real_hope_gap.json、real_hope_texl.json、texture_shift_texl.json',
+      `改善しましたが、まだ実用にはなりません。1 行目の改善幅は ${lo} から ${hi} です (95 %、写真のシーン単位で再抽出)。テクスチャ付きレンダリングではクラス無視のスコアが ${s0} から ${s1} に上がりましたが、写真ではわずかしか上がらず、差の大部分は別の原因です。`,
+    controlNote: ({ table, labels, seed1 }: Control) =>
+      `新しいレンダリングではテーブルと物体の両方を同時に変えたので、対照として、テーブルだけにテクスチャがあり物体は単色の画像でも学習しました。写真では、この対照は単色での学習と比べて改善を示しません (${table.d}、${table.lo} から ${table.hi})。物体のラベルは、対照にさらに ${labels.d} を加えます (${labels.lo} から ${labels.hi})。この比較の学習シードはそれぞれ 1 つで、写真はテクスチャを選ぶときにも使ったものです。手がかりであり、確かめられた原因ではありません。テクスチャ付きの学習をシード 1 でもう一度行っても、改善は再現しました (${seed1.d}、${seed1.lo} から ${seed1.hi})。テクスチャ付きの画像で学習した 3 つの検出器は、どれも学習前に書いた判定ルールに従って、写真で 1 回だけ評価しました。`,
+    source: 'mujoco-clutter-detect docs/RESULTS.md Step 7 と runs/ap_by_iou.json、texture_shift.json、texture_shift_table.json、real_hope_gap.json、real_hope_texl.json、real_hope_table.json、real_hope_table_hard.json、real_hope_texl_s1.json、texture_shift_texl.json',
   },
 }
 
@@ -193,6 +198,7 @@ export function RealChapter() {
           </table>
         </div>
         <p className="muted">{t.retrainNote(RETRAIN_CI, RETRAIN_TEXTURED)}</p>
+        <p className="muted">{t.controlNote(CONTROL)}</p>
         <p className="muted">
           <a href="https://github.com/AungKaung1928/mujoco-clutter-detect" lang="en">
             {t.source}
