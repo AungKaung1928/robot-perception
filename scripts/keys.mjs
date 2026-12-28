@@ -90,7 +90,7 @@ try {
       ws.send(JSON.stringify({ id: n, method, params }))
     })
   const js = async (expr) => (await send('Runtime.evaluate', { expression: expr, returnByValue: true })).result.value
-  const KEYS = { ArrowRight: 39, ArrowLeft: 37, Tab: 9, Shift: 16 }
+  const KEYS = { ArrowRight: 39, ArrowLeft: 37, Tab: 9, Shift: 16, Escape: 27, h: 72, l: 76 }
   const press = async (key) => {
     for (const type of ['rawKeyDown', 'keyUp']) {
       await send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: KEYS[key], nativeVirtualKeyCode: KEYS[key] })
@@ -121,6 +121,34 @@ try {
   await press('ArrowLeft')
   const home = await js(`location.hash + ' ' + !!document.getElementById('overview')`)
   report('arrow left from chapter 1 opens the overview', home === '#/ true' ? [] : [`got ${home}, expected #/ true`])
+
+  // The other page keys: right on the overview, H, L (language and <html lang>), Escape out of a slider, none with Ctrl held.
+  await open('#/')
+  await press('ArrowRight')
+  const first = await js('location.hash')
+  const langs = [await js('document.documentElement.lang')]
+  for (let k = 0; k < 2; k++) {
+    await press('l')
+    langs.push(await js('document.documentElement.lang'))
+  }
+  await press('h')
+  const homeKey = await js('location.hash')
+  await open('#/keypoints')
+  await js(`document.getElementById('kp-pos').focus()`)
+  await press('ArrowRight')
+  const inSlider = await js('location.hash')
+  await press('Escape')
+  await press('ArrowRight')
+  const outOfSlider = await js('location.hash')
+  await js(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'l', ctrlKey: true })) && window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', repeat: true }))`)
+  await sleep(150)
+  report('page keys: right on the overview, L twice, H, Escape leaves a slider, Ctrl and a held key do nothing', [
+    ...(first === '#/camera' ? [] : [`right on the overview: ${first}`]),
+    ...(langs[0] !== langs[1] && langs[0] === langs[2] ? [] : [`languages ${langs.join(' → ')}`]),
+    ...(homeKey === '#/' ? [] : [`H went to ${homeKey}`]),
+    ...(inSlider === '#/keypoints' && outOfSlider === '#/map' ? [] : [`slider: ${inSlider}, after Escape: ${outOfSlider}`]),
+    ...((await js('location.hash')) === '#/map' && (await js('document.documentElement.lang')) === langs[2] ? [] : ['Ctrl+L or a held arrow changed the page']),
+  ])
 
   // Pixel Fall on the overview: plays on its own, arrows on its scrubber walk the steps, new paint changes the count of peaks.
   const fall = `document.querySelector('.fall-stage')?.dataset`

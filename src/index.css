@@ -1000,6 +1000,16 @@ td.num {
 .ch-nav-name {
   font-weight: 600;
 }
+.page-keys {
+  margin-top: 24px;
+  color: var(--ink-3);
+  font-size: var(--step--1);
+}
+@media (hover: none) {
+  .page-keys {
+    display: none;
+  }
+}
 
 /* Step-through inside a panel: one row, Back / text / Next; the part for the open step gets a viewfinder outline. */
 .steps {

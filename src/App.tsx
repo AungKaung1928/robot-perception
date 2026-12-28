@@ -13,6 +13,7 @@ import { RealChapter } from './RealChapter'
 import { SearchChapter } from './SearchChapter'
 import { ChapterNav } from './components/ChapterNav'
 import { Overview } from './components/Overview'
+import { PageKeys } from './components/PageKeys'
 import { Pipeline } from './components/Pipeline'
 import { LangContext, initialLang, saveLang } from './i18n'
 import type { Lang } from './i18n'
@@ -144,6 +145,7 @@ export default function App() {
             <Overview title={t.contents} labels={t.toc} />
           )}
         </main>
+        <PageKeys open={open} switchLang={() => pick(lang === 'en' ? 'ja' : 'en')} />
       </div>
     </LangContext.Provider>
   )
