@@ -94,7 +94,7 @@ export default function App() {
   const [touched, setTouched] = useState<ChapterId | null>(null)
   const [lang, setLang] = useState<Lang>(initialLang)
   const t = T[lang]
-  // Also on first load: a Japanese browser opens in Japanese, so <html lang> must follow before any click.
+  // Also on first load: a ?lang=ja link or a saved choice opens in Japanese, so <html lang> must follow before any click.
   useEffect(() => {
     document.documentElement.lang = lang
   }, [lang])

@@ -25,7 +25,7 @@ when any item is broken. Screenshots land in `verify-out/` (not committed).
 | Augment or randomise? | `#/augment` | title, a table or control; keys.mjs: the scored-on buttons swap the eight bar values |
 | Bottom Back / Next | end of every chapter, and the arrow keys (not while a slider has focus) | links open the chapter before/after, the overview past either end; Next names the next chapter by number |
 | Phone contents row | ≤ 600 px: one sideways row, open chapter scrolled into view and underlined | covered by the 390 px width check |
-| English / Japanese | header buttons, browser language | every chapter title differs between `en` and `ja`; each number with a decimal point or three or more digits appears equally often on both pages (overview and every chapter) |
+| English / Japanese | header buttons, `?lang=ja` link; opens in English | every chapter title differs between `en` and `ja`; each number with a decimal point or three or more digits appears equally often on both pages (overview and every chapter) |
 | Phone width | 390 px | no sideways page scroll on the overview or any chapter, either language |
 | Tablet width | 768 px | no sideways page scroll on the overview or any chapter (English) |
 | No runtime errors | whole page | no console errors in either language |

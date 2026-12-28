@@ -45,7 +45,7 @@ const CHROME = findChrome()
 const chromePath = (p) =>
   CHROME.endsWith('.exe') ? spawnSync('wslpath', ['-w', p], { encoding: 'utf8' }).stdout.trim() : p
 
-function load(path, { lang = 'en', shot, budget = 4000, reduce = false } = {}) {
+function load(path, { lang = 'en', query = `?lang=${lang}`, shot, budget = 4000, reduce = false } = {}) {
   const args = [
     '--headless=new',
     '--disable-gpu',
@@ -58,7 +58,9 @@ function load(path, { lang = 'en', shot, budget = 4000, reduce = false } = {}) {
     '--window-size=1280,1600',
   ]
   const env = { ...process.env, LANGUAGE: lang }
-  const run = (extra) => spawnSync(CHROME, [...args, ...extra, BASE + path], { encoding: 'utf8', timeout: 60_000, env })
+  const [file, hash] = path.split('#')
+  const url = BASE + file + query + (hash === undefined ? '' : '#' + hash)
+  const run = (extra) => spawnSync(CHROME, [...args, ...extra, url], { encoding: 'utf8', timeout: 60_000, env })
   // Chrome's first start can return no DOM at all; a broken page still returns one, so this retry hides no failure.
   let r = run(['--dump-dom'])
   if (!r.stdout) r = run(['--dump-dom'])
@@ -120,7 +122,7 @@ f.onload = () => setTimeout(() => {
     }
   document.body.append('PHONE ' + d.scrollWidth + ' ' + d.clientWidth + ' ' + who + ' ')
 }, 1000)
-f.src = '/' + location.hash
+f.src = '/' + location.search + location.hash
 </script>`
 writeFileSync(FRAMES[390], framePage(390, 844))
 writeFileSync(FRAMES[768], framePage(768, 1024))
@@ -169,6 +171,7 @@ const contents = (dom) => {
 
 const overviewDom = {}
 try {
+  report('a Japanese browser opens the app in English', /<html lang="en"/.test(load('', { lang: 'ja', query: '' }).dom) ? [] : ['not in English'])
   // Overview: the empty hash, "#/" and an unknown chapter all land on it.
   for (const lang of ['en', 'ja']) {
     for (const hash of ['', '#/', '#/nope']) {
