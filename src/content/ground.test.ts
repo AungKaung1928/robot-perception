@@ -3,7 +3,7 @@ import src from '../GroundChapter.tsx?raw'
 import readme from '../../README.md?raw'
 import sources from '../../scripts/sources.json'
 import raw from '../data/ground/kitti6_r1.json'
-import { BAND_M, BAND_USED_M, CARD, CUT_Z, ITERATIONS, MOUNT_M, PITCH, SCANS, STEPS_M, TIMING, crossM, range, riseM, scan } from './ground'
+import { BAND_M, BAND_USED_M, CARD, CUT_Z, ITERATIONS, MOUNT_M, PITCH, SCANS, STEPS_M, TIMING, crossM, range, riseM, scan, GAZEBO } from './ground'
 import { VALUE } from './overview'
 
 const one = (v: [number, number], digits: number) => v.map((x) => x.toFixed(digits)).join(' ')
@@ -60,7 +60,10 @@ describe('claims file (runs/claims_2026-12-24.json)', () => {
     expect([Math.min(...ITERATIONS), Math.max(...ITERATIONS), ITERATIONS.length]).toEqual([25, 33, SCANS.length])
   })
   it('pitch table as the source README prints it; levelled, no floor point passes', () => {
-    expect(PITCH.map((p) => `${p.pitch}: ${p.kept} of ${p.floor}, ${p.levelKept}`)).toEqual(['0: 0 of 2719, 0', '1: 219 of 2714, 0', '2: 866 of 2679, 0', '3: 1211 of 2712, 0'])
+    expect(PITCH.map((p) => `${p.pitch}: ${p.kept} of ${p.floor}, ${p.levelKept}`)).toEqual(['0: 0 of 2665, 0', '1: 212 of 2655, 0', '2: 866 of 2655, 0', '3: 1204 of 2656, 0'])
+  })
+  it('Gazebo’s sensor returns as many points as the model; the kept points differ by at most 4', () => {
+    expect(GAZEBO).toEqual({ sameCount: true, maxApart: 4 })
   })
 })
 

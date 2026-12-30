@@ -49,9 +49,16 @@ export const STEPS_M = claims.scan_motion_m.steps
 export const ITERATIONS = claims.ransac_iterations.per_scan
 
 // Ray-cast model of the node's Gazebo world, body pitched: floor points that pass the height cut, and the same with
-// the cloud turned level first. A model, not a Gazebo log.
+// the cloud turned level first. A model; its point counts were checked against Gazebo's own sensor plugin (GAZEBO below).
 const f = claims.floor_after_cut
 export const PITCH = f.pitch_deg.map((p, i) => ({ pitch: p, floor: f.floor[i], kept: f.floor_kept[i], levelKept: f.level_floor_kept[i] }))
+// The same poses with Gazebo's sensor, no robot: same number of points? how far apart are the points the cut keeps?
+// Which points are floor comes from the model only.
+const g = claims.gazebo_check
+export const GAZEBO = {
+  sameCount: g.raw.every((n, i) => n === f.raw[i]),
+  maxApart: Math.max(...f.kept.map((n, i) => Math.abs(n - g.kept[i])), ...f.level_kept.map((n, i) => Math.abs(n - g.level_kept[i]))),
+}
 
 // The overview card: how much of the ground the two methods agree on.
 export const CARD = range((s) => s.agree).map((v) => v.toFixed(2)) as [string, string]
