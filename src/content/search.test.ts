@@ -26,25 +26,25 @@ describe('run files (camera-lidar-perception runs/score_optimum*.json, heldout_*
       }
   })
   it('rows as the source README prints them', () => {
-    expect([of('ring', '0005').yaw, of('ring', '0005').pitch].map(([m, s]) => `${m.toFixed(2)} ${s.toFixed(2)}`)).toEqual(['-0.11 0.03', '-0.93 0.12'])
-    expect([of('both', '0002').yaw, of('both', '0002').pitch].map(([m, s]) => `${m.toFixed(2)} ${s.toFixed(2)}`)).toEqual(['-0.11 0.09', '0.11 0.14'])
+    expect([of('ring', '0005').yaw, of('ring', '0005').pitch].map(([m, s]) => `${m.toFixed(2)} ${s.toFixed(2)}`)).toEqual(['-0.11 0.03', '-0.95 0.11'])
+    expect([of('both', '0002').yaw, of('both', '0002').pitch].map(([m, s]) => `${m.toFixed(2)} ${s.toFixed(2)}`)).toEqual(['-0.33 0.73', '0.01 0.21'])
     expect([of('both', '0001').yaw, of('both', '0001').pitch].map(([m, s]) => `${m.toFixed(2)} ${s.toFixed(2)}`)).toEqual(['-0.85 0.73', '-2.50 0.00'])
-    expect([of('oriented', '0013').yaw, of('oriented', '0013').pitch].map(([m, s]) => `${m.toFixed(2)} ${s.toFixed(2)}`)).toEqual(['-0.04 0.07', '2.28 0.13'])
+    expect([of('oriented', '0013').yaw, of('oriented', '0013').pitch].map(([m, s]) => `${m.toFixed(2)} ${s.toFixed(2)}`)).toEqual(['-0.05 0.05', '2.19 0.18'])
     expect(RUNS.oriented.map((r) => r.speed.toFixed(1))).toEqual(['4.5', '10.4', '0.0', '9.7', '0.0', '11.7'])
     expect(PARKED).toEqual(['0060', '0017'])
   })
 })
 
 describe('inside the prediction (0.2 deg yaw, 0.3 deg pitch)', () => {
-  it('source README: with both edge types, yaw is close on four of five drives and pitch on two', () => {
+  it('source README: with both edge types, yaw is close on three of five drives and pitch on two', () => {
     expect(TOL).toEqual({ yaw: 0.2, pitch: 0.3 })
-    expect(tally(RUNS.both)).toEqual({ n: 5, yaw: 4, pitch: 2 })
+    expect(tally(RUNS.both)).toEqual({ n: 5, yaw: 3, pitch: 2 })
     expect(RUNS.both.filter(pitchOk).map((r) => r.drive)).toEqual(['0005', '0002'])
-    expect(RUNS.both.filter((r) => !yawOk(r)).map((r) => r.drive)).toEqual(['0001'])
+    expect(RUNS.both.filter((r) => !yawOk(r)).map((r) => r.drive)).toEqual(['0002', '0001'])
   })
-  it('first score: pitch on no drive; last score: yaw on five of six, pitch on two', () => {
+  it('first score: pitch on no drive; last score: yaw on five of six, pitch on three', () => {
     expect(tally(RUNS.ring)).toEqual({ n: 4, yaw: 2, pitch: 0 })
-    expect(tally(RUNS.oriented)).toEqual({ n: 6, yaw: 5, pitch: 2 })
+    expect(tally(RUNS.oriented)).toEqual({ n: 6, yaw: 5, pitch: 3 })
   })
   it('predicted first: 0001 and 0017 for the second score, 0013 for the third; three tests, three pitch failures', () => {
     expect(FIRST.map((r) => r.drive)).toEqual(['0001', '0017', '0013'])
@@ -61,29 +61,29 @@ describe('inside the prediction (0.2 deg yaw, 0.3 deg pitch)', () => {
 })
 
 describe('injected error, then the search (runs/recover_calib.json, recover_calib_both.json)', () => {
-  it('the search returns to the point it finds with nothing injected: exactly with the first score, within one grid step with the second', () => {
+  it('the search returns to the point it finds with nothing injected: within two grid steps with the first score, within one with the second', () => {
     for (const f of [RECOVER.ring, RECOVER.both]) {
       expect(f.rows).toHaveLength(4)
       for (const r of f.rows) {
-        expect(Math.max(...r.fromOptimum.map(Math.abs))).toBeLessThanOrEqual(f === RECOVER.ring ? 0 : GRID.step)
+        expect(Math.max(...r.fromOptimum.map(Math.abs))).toBeLessThanOrEqual(f === RECOVER.ring ? 2 * GRID.step : GRID.step)
         expect(r.left[0]).toBe(f.offset.yaw)
       }
       expect([f.drive, f.frames]).toEqual([DRIVE.split('_')[4], 16])
     }
-    expect(RECOVER.ring.rows.map((r) => r.left[1])).toEqual([-0.8, -0.8, -0.8, -0.8])
-    expect(RECOVER.both.rows.map((r) => r.left[1])).toEqual([-0.4, -0.4, -0.4, -0.3])
-    expect([RECOVER.ring.offset.pitch, RECOVER.both.offset.pitch]).toEqual([-0.8, -0.4])
+    expect(RECOVER.ring.rows.map((r) => r.left[1])).toEqual([-1, -1, -1, -0.8])
+    expect(RECOVER.both.rows.map((r) => r.left[1])).toEqual([-0.2, -0.2, -0.2, -0.3])
+    expect([RECOVER.ring.offset.pitch, RECOVER.both.offset.pitch]).toEqual([-1, -0.2])
   })
 })
 
 describe('ground (runs/ground_share.json, score_optimum_both_ground03.json)', () => {
-  it('most edge points on the ground on 0001 (66 %), fewest on 0005 (14 %), within 0.3 m', () => {
-    expect([GROUND.most.drive, Math.round(GROUND.most.share * 100), GROUND.least.drive, Math.round(GROUND.least.share * 100), GROUND.drives, GROUND_TOL_M]).toEqual(['0001', 66, '0005', 14, 4, 0.3])
+  it('most edge points on the ground on 0001 (66 %), fewest on 0005 (13 %), within 0.3 m', () => {
+    expect([GROUND.most.drive, Math.round(GROUND.most.share * 100), GROUND.least.drive, Math.round(GROUND.least.share * 100), GROUND.drives, GROUND_TOL_M]).toEqual(['0001', 66, '0005', 13, 4, 0.3])
     expect(of('both', '0001').ground).toBe(GROUND.most.share)
     expect(of('oriented', '0013').ground).toBeNull()
   })
-  it('with those points dropped, drive 0002 leaves the prediction (yaw -1.59, pitch -1.35); same height limit as the share', () => {
-    expect([REMOVED.drive, signed(REMOVED.yaw), signed(REMOVED.pitch), REMOVED.minHeight]).toEqual(['0002', '−1.59', '−1.35', GROUND_TOL_M])
+  it('with those points dropped, the pitch of drive 0002 leaves the prediction (0.01 -> -1.38, yaw -1.81); same height limit as the share', () => {
+    expect([REMOVED.drive, signed(REMOVED.before), signed(REMOVED.pitch), signed(REMOVED.yaw), REMOVED.minHeight]).toEqual(['0002', '+0.01', '−1.38', '−1.81', GROUND_TOL_M])
   })
 })
 

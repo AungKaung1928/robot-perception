@@ -5,17 +5,17 @@ import cw from '../data/search/deskew_0002_both_spin1.json'
 import wrong from '../data/search/deskew_0002_both_spin-1.json'
 import nearCw from '../data/search/deskew_0002_both_near15_spin1.json'
 import nearWrong from '../data/search/deskew_0002_both_near15_spin-1.json'
-import { DESKEW, DESKEW_SPEED, NEAR_M, SPIN, SPIN_DECIDING, SPIN_PAIRS, SPIN_PARKED, deskew, spin } from './deskew'
+import { DESKEW, DESKEW_SPEED, FAR_YAW, FIXES, NEAR_M, SPIN, SPIN_DECIDING, SPIN_PAIRS, SPIN_PARKED, deskew, spin } from './deskew'
 
 describe('sweep motion correction on drive 0002 (camera-lidar-perception runs/deskew_0002_both_*.json)', () => {
   it('six rows as the source README prints them: yaw and pitch found, mean +- spread', () => {
     expect(DESKEW.map((r) => `${r.range} ${r.fix}: ${r.yaw[0].toFixed(2)} ${r.yaw[1].toFixed(2)} | ${r.pitch[0].toFixed(2)} ${r.pitch[1].toFixed(2)}`)).toEqual([
-      'all none: -0.11 0.09 | 0.11 0.14',
-      'all cw: 0.03 0.08 | 0.12 0.13',
-      'all wrong: -0.16 0.16 | 0.05 0.14',
-      'near none: 0.01 0.84 | -0.97 0.48',
-      'near cw: 0.18 0.83 | -0.95 0.51',
-      'near wrong: -0.12 0.85 | -0.99 0.57',
+      'all none: -0.33 0.73 | 0.01 0.21',
+      'all cw: -0.19 0.78 | 0.03 0.21',
+      'all wrong: -0.36 0.70 | 0.02 0.22',
+      'near none: -0.17 0.10 | -1.31 0.43',
+      'near cw: 0.26 0.52 | -1.29 0.41',
+      'near wrong: -0.47 0.34 | -1.34 0.36',
     ])
   })
   it('each file is the setting its row names', () => {
@@ -25,18 +25,26 @@ describe('sweep motion correction on drive 0002 (camera-lidar-perception runs/de
     expect(NEAR_M).toBe(15)
     expect(DESKEW.every((r) => r.subsets === 10)).toBe(true)
   })
-  it('what the note claims: 10.4 m/s is 1.0 m per sweep; wrong spin doubles the yaw spread; near-only is not rescued', () => {
+  it('what the note claims: 10.4 m/s is 1.0 m per sweep; the timing moves yaw by less than the spread; near-only is not rescued', () => {
     expect(DESKEW_SPEED.toFixed(1)).toBe('10.4')
     expect((DESKEW_SPEED * 0.1).toFixed(1)).toBe('1.0')
-    expect(deskew('all', 'wrong').yaw[1] / deskew('all', 'cw').yaw[1]).toBeGreaterThan(1.9)
-    expect(Math.abs(deskew('near', 'cw').pitch[0])).toBeGreaterThan(0.9)
-    expect(deskew('near', 'cw').yaw[1]).toBeGreaterThan(0.8)
-    expect(src).toContain('So the effect is real and small, about 0.1°.')
-    expect(src).toContain('つまり効果は本物ですが小さく、0.1° ほどです。')
+    const all = FIXES.map((f) => deskew('all', f).yaw)
+    const means = all.map(([m]) => m)
+    expect(Math.max(...means) - Math.min(...means)).toBeLessThan(Math.min(...all.map(([, s]) => s)) / 3)
+    expect(Math.abs(deskew('near', 'cw').pitch[0] - deskew('near', 'none').pitch[0])).toBeLessThan(0.05)
+    expect(deskew('near', 'cw').yaw[1]).toBeGreaterThan(deskew('near', 'none').yaw[1])
+    expect(src).toContain('So this search cannot tell whether the correction helps')
+    expect(src).toContain('この探索では判断できません')
   })
-  it('the clockwise timing lands nearer 0 in yaw and scatters less than the opposite one', () => {
-    expect(Math.abs(deskew('all', 'cw').yaw[0])).toBeLessThan(Math.abs(deskew('all', 'wrong').yaw[0]))
-    expect(deskew('all', 'cw').yaw[1]).toBeLessThan(deskew('all', 'wrong').yaw[1])
+  it('one subset, the same in all three rows, makes most of the spread: the other nine scatter by less than 0.2 deg', () => {
+    expect(FAR_YAW).toEqual([-2.5, -2.5, -2.4])
+    for (const f of FIXES) {
+      const yaws = deskew('all', f).yaws
+      expect(yaws.map((y, i) => (Math.abs(y) > 1 ? i : -1)).filter((i) => i >= 0)).toEqual([7])
+      const rest = yaws.filter((_, i) => i !== 7)
+      const m = rest.reduce((a, y) => a + y) / rest.length
+      expect(Math.sqrt(rest.reduce((a, y) => a + (y - m) ** 2, 0) / rest.length)).toBeLessThan(0.2)
+    }
   })
 })
 

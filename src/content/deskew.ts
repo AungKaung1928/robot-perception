@@ -15,7 +15,7 @@ import { RUNS } from './search'
 export const DESKEW_DRIVE = '0002'
 export const NEAR_M = near.max_range_m
 export const DESKEW_SPEED = RUNS.both.find((r) => r.drive === DESKEW_DRIVE)!.speed
-type File = { drives: { drive: string; yaw_mean: number; yaw_std: number; pitch_mean: number; pitch_std: number; subsets: unknown[] }[] }
+type File = { drives: { drive: string; yaw_mean: number; yaw_std: number; pitch_mean: number; pitch_std: number; subsets: { yaw_deg: number }[] }[] }
 const of = (f: File) => f.drives.find((d) => d.drive.split('_')[4] === DESKEW_DRIVE)!
 export const RANGES = ['all', 'near'] as const
 export const FIXES = ['none', 'cw', 'wrong'] as const
@@ -23,9 +23,11 @@ const FILES: Record<(typeof RANGES)[number], Record<(typeof FIXES)[number], File
 export const DESKEW = RANGES.flatMap((range) =>
   FIXES.map((fix) => {
     const d = of(FILES[range][fix])
-    return { range, fix, yaw: [d.yaw_mean, d.yaw_std] as [number, number], pitch: [d.pitch_mean, d.pitch_std] as [number, number], subsets: d.subsets.length }
+    return { range, fix, yaw: [d.yaw_mean, d.yaw_std] as [number, number], pitch: [d.pitch_mean, d.pitch_std] as [number, number], subsets: d.subsets.length, yaws: d.subsets.map((s) => s.yaw_deg) }
   }),
 )
+/** The one subset of all-range points that lands far from the other nine, in all three rows. */
+export const FAR_YAW = FIXES.map((fix) => Math.min(...DESKEW.find((r) => r.range === 'all' && r.fix === fix)!.yaws))
 export const deskew = (range: (typeof RANGES)[number], fix: (typeof FIXES)[number]) => DESKEW.find((r) => r.range === range && r.fix === fix)!
 
 /** The four drives the rule of docs/SPIN_PLAN.md decides on; 0005 was the trial drive, the last two are parked. */

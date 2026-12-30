@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { CARD, GRID, GROUND, GROUND_TOL_M, PARKED, RECOVER, REMOVED, RUNS, SCORES, SUBSETS, TOL, pitchOk, signed, tally, yawOk } from './content/search'
 import type { Run, Score } from './content/search'
 import { SearchDeskew } from './SearchDeskew'
+import { CORRECTED } from './content/corrected'
 import { useLang } from './i18n'
 
 const W = 640
@@ -41,6 +42,7 @@ const N = {
   removedDrive: REMOVED.drive,
   removedYaw: signed(REMOVED.yaw),
   removedPitch: signed(REMOVED.pitch),
+  removedBefore: signed(REMOVED.before),
   drives: RUNS.oriented.map((r) => r.drive).join(', '),
   parkedEn: PARKED.join(' and '),
   parkedJa: PARKED.join(' と '),
@@ -79,7 +81,7 @@ const T = {
     table2: (d: string, n: number) => `An error injected on purpose, then the search (drive ${d}, ${n} frames)`,
     cols2: ['Injected yaw, pitch', 'Yaw left', 'Pitch left', 'Pitch left, plus object tops'],
     note: `The search itself works. With an error of up to ${N.maxInject}° injected on drive ${N.recDrive}, it returns every time to the point it finds with nothing injected, to within ${N.back}° (second table). The problem is where that point lies: ${N.ringOff}° from KITTI’s pitch with ring jumps alone, ${N.bothOff}° with object tops added. Over the ${N.n} drives, which share one calibration file, the last score lands inside the prediction in yaw on ${N.yaw} of ${N.n} and in pitch on ${N.pitch} of ${N.n}. On the ${N.firstN} tests whose prediction was written before the drive was used, yaw passed ${N.firstYaw} and pitch ${N.firstPitch}. The calibration did not change between drives and the pitch optimum did, so the pitch offset belongs to the score. On most drives this search can watch yaw. It cannot set pitch.`,
-    ground: `One cause the source repo found: on drive ${N.groundMostDrive}, ${N.groundMost} % of the LiDAR edge points lie within ${N.groundTol} m of the road surface, against ${N.groundLeast} % on drive ${N.groundLeastDrive}. Gravel and grass have edges everywhere in the picture, so points can slide onto them and lower the score, which counts as a better match. Dropping those points did not help: drive ${N.removedDrive}, which had been inside the prediction, then landed at ${N.removedYaw}° in yaw and ${N.removedPitch}° in pitch. The cause is only partly understood.`,
+    ground: `One cause the source repo found: on drive ${N.groundMostDrive}, ${N.groundMost} % of the LiDAR edge points lie within ${N.groundTol} m of the road surface, against ${N.groundLeast} % on drive ${N.groundLeastDrive}. Gravel and grass have edges everywhere in the picture, so points can slide onto them and lower the score, which counts as a better match. Dropping those points did not help: on drive ${N.removedDrive} the pitch had been inside the prediction (${N.removedBefore}°), and it then landed at ${N.removedPitch}°, with ${N.removedYaw}° in yaw. The cause is only partly understood.`,
     data: `Real data: KITTI raw drives ${N.drives} of 2011-09-26, one calibration file. Each drive is split into ${N.subsets} disjoint frame subsets (every ${N.subsets}th frame); the grid is ±${N.grid}° in steps of ${N.step}°, yaw and pitch only. Drives ${N.parkedEn} are parked cars, one scene each, so their spread says nothing. Offsets are measured from KITTI’s calibration, which has an error of its own. The prediction is the one written in the source repo’s README before each new drive; it is not in a run file. “Predicted first” is per score: the third score was built after drives 0001 and 0017 had been seen.`,
     source: 'camera-lidar-perception runs/score_optimum*.json, heldout_*.json, recover_calib*.json, ground_share.json, drive_stats.json',
   },
@@ -115,7 +117,7 @@ const T = {
     table2: (d: string, n: number) => `わざと誤差を入れてから探索 (ドライブ ${d}、${n} フレーム)`,
     cols2: ['入れたヨー、ピッチ', '残ったヨー', '残ったピッチ', '残ったピッチ (物体の上端も加える)'],
     note: `探索そのものは正しく動きます。ドライブ ${N.recDrive} に最大 ${N.maxInject}° の誤差を入れても、何も入れないときと同じ点に、${N.back}° 以内で毎回戻ります (2 つ目の表)。問題はその点の位置です。リング上の段差だけでは KITTI のピッチから ${N.ringOff}°、物体の上端を加えても ${N.bothOff}° 離れています。キャリブレーションファイルが共通の ${N.n} 本のドライブのうち、最後のスコアが予測の範囲内に入ったのは、ヨーで ${N.yaw} 本、ピッチで ${N.pitch} 本です。ドライブを使う前に予測を書いた ${N.firstN} 回のテストでは、ヨーは ${N.firstYaw} 回、ピッチは ${N.firstPitch} 回合格でした。ドライブの間でキャリブレーションは変わらず、ピッチの最適点は変わったので、ピッチのずれはスコアの性質です。この探索は、多くのドライブでヨーの監視に使えます。ピッチの設定には使えません。`,
-    ground: `元のリポジトリで見つかった原因の 1 つ: ドライブ ${N.groundMostDrive} では、LiDAR のエッジ点の ${N.groundMost} % が路面から ${N.groundTol} m 以内にあります。ドライブ ${N.groundLeastDrive} では ${N.groundLeast} % です。砂利や草は画像のどこにでもエッジがあるので、点がそこへずれるとスコア (小さいほど良い値) が下がり、間違った補正が良く見えてしまいます。その点を除いても改善しませんでした。予測の範囲内だったドライブ ${N.removedDrive} が、ヨー ${N.removedYaw}°、ピッチ ${N.removedPitch}° になりました。原因はまだ一部しか分かっていません。`,
+    ground: `元のリポジトリで見つかった原因の 1 つ: ドライブ ${N.groundMostDrive} では、LiDAR のエッジ点の ${N.groundMost} % が路面から ${N.groundTol} m 以内にあります。ドライブ ${N.groundLeastDrive} では ${N.groundLeast} % です。砂利や草は画像のどこにでもエッジがあるので、点がそこへずれるとスコア (小さいほど良い値) が下がり、間違った補正が良く見えてしまいます。その点を除いても改善しませんでした。ドライブ ${N.removedDrive} では、予測の範囲内だったピッチ (${N.removedBefore}°) が ${N.removedPitch}° になり、ヨーは ${N.removedYaw}° になりました。原因はまだ一部しか分かっていません。`,
     data: `実データ: KITTI raw の 2011-09-26 のドライブ ${N.drives}。キャリブレーションファイルは共通です。各ドライブを ${N.subsets} 組の重ならないフレーム (${N.subsets} フレームごと) に分けます。格子は ±${N.grid}°、${N.step}° 刻みで、ヨーとピッチだけを探します。ドライブ ${N.parkedJa} は駐車中の車で、それぞれ 1 つの場面なので、ばらつきに意味はありません。ずれは KITTI のキャリブレーションから測っていて、KITTI 側にも誤差があります。予測は、新しいドライブを使う前に元のリポジトリの README に書いたもので、実行結果のファイルにはありません。「先に予測」はスコアごとです。3 つ目のスコアは、ドライブ 0001 と 0017 を見たあとで作りました。`,
     source: 'camera-lidar-perception runs/score_optimum*.json, heldout_*.json, recover_calib*.json, ground_share.json, drive_stats.json',
   },
@@ -125,7 +127,8 @@ const spread = (v: [number, number]) => `${signed(v[0])}° ± ${v[1].toFixed(2)}
 const pair = (v: [number, number]) => `${signed(v[0], 1)}°, ${signed(v[1], 1)}°`
 
 export function SearchChapter() {
-  const t = T[useLang()]
+  const lang = useLang()
+  const t = T[lang]
   const [score, setScore] = useState<Score>('both')
   const [drive, setDrive] = useState('0001')
   const runs = RUNS[score]
@@ -272,6 +275,7 @@ export function SearchChapter() {
         </div>
         <p className="muted">{t.ground}</p>
         <p className="muted">{t.data}</p>
+        <p className="muted" id="sr-corrected">{CORRECTED.search[lang]}</p>
         <p className="muted">
           <a href="https://github.com/AungKaung1928/camera-lidar-perception" lang="en">
             {t.source}

@@ -1,4 +1,4 @@
-import { DESKEW, DESKEW_DRIVE, DESKEW_SPEED, NEAR_M, SPIN_DECIDING, SPIN_PAIRS, SPIN_PARKED, deskew, spin } from './content/deskew'
+import { DESKEW, DESKEW_DRIVE, DESKEW_SPEED, FAR_YAW, FIXES, NEAR_M, SPIN_DECIDING, SPIN_PAIRS, SPIN_PARKED, deskew, spin } from './content/deskew'
 import { TOL, signed } from './content/search'
 import { useLang } from './i18n'
 
@@ -12,8 +12,11 @@ const N = {
   near: NEAR_M,
   yaw0: signed(deskew('all', 'none').yaw[0]),
   yaw1: signed(deskew('all', 'cw').yaw[0]),
-  spreadCw: deskew('all', 'cw').yaw[1].toFixed(2),
-  spreadWrong: deskew('all', 'wrong').yaw[1].toFixed(2),
+  yawWrong: signed(deskew('all', 'wrong').yaw[0]),
+  spreadMin: Math.min(...FIXES.map((f) => deskew('all', f).yaw[1])).toFixed(2),
+  spreadMax: Math.max(...FIXES.map((f) => deskew('all', f).yaw[1])).toFixed(2),
+  farMin: signed(Math.max(...FAR_YAW), 1),
+  farMax: signed(Math.min(...FAR_YAW), 1),
   nearPitch: signed(deskew('near', 'none').pitch[0]),
   nearPitchCw: signed(deskew('near', 'cw').pitch[0]),
   nearSpread: deskew('near', 'none').yaw[1].toFixed(2),
@@ -32,7 +35,7 @@ const T = {
     cols: ['Points used', 'Motion correction', 'Yaw found', 'Pitch found'],
     ranges: { all: 'All ranges', near: `Under ${N.near} m` },
     fixes: { none: 'None', cw: 'Clockwise spin', wrong: 'Wrong spin (control)' },
-    note: `A spinning LiDAR needs 0.1 s for one sweep, and at ${N.speed} m/s (drive ${N.drive}) the car moves ${N.metres} m in that time. KITTI raw scans are not corrected for it. Moving every point to the camera's trigger time, from the logged speed and yaw rate, shifts the yaw found from ${N.yaw0}° to ${N.yaw1}°, and the same correction with the wrong spin direction doubles the spread between subsets (${N.spreadWrong}° against ${N.spreadCw}°). So the effect is real and small, about 0.1°. It does not explain the other failure on this drive: with only the points under ${N.near} m the search lands at ${N.nearPitch}° of pitch and scatters by ${N.nearSpread}° in yaw, and the correction leaves that as it is (${N.nearPitchCw}°, ${N.nearSpreadCw}°). The cause of that is open.`,
+    note: `A spinning LiDAR needs 0.1 s for one sweep, and at ${N.speed} m/s (drive ${N.drive}) the car moves ${N.metres} m in that time. KITTI raw scans are not corrected for it. Moving every point to the camera's trigger time, from the logged speed and yaw rate, shifts the yaw found from ${N.yaw0}° to ${N.yaw1}°; the same correction with the wrong spin direction gives ${N.yawWrong}°. That is little against the spread between subsets, ${N.spreadMin}° to ${N.spreadMax}°, and most of the spread is one subset of the ${N.subsets} that lands at ${N.farMin}° to ${N.farMax}° in all three rows. So this search cannot tell whether the correction helps; the direct test below can. The correction does not explain the other failure on this drive either: with only the points under ${N.near} m the search lands at ${N.nearPitch}° of pitch, and with the correction at ${N.nearPitchCw}°, while the spread in yaw grows from ${N.nearSpread}° to ${N.nearSpreadCw}°. The cause of that is open.`,
     caveat: `Mean ± spread over ${N.subsets} subsets of the frames, both edge types, the offset from KITTI's calibration (0 is a perfect find; the test allowed ${TOL.yaw}° of yaw and ${TOL.pitch}° of pitch). Constant speed and yaw rate are assumed within one sweep. One drive.`,
     source: 'camera-lidar-perception runs/deskew_0002_both_*.json, score_optimum_both_near15.json',
     spinTitle: 'Which way does it spin?',
@@ -45,7 +48,7 @@ const T = {
     cols: ['使う点', '動きの補正', '見つかったヨー', '見つかったピッチ'],
     ranges: { all: 'すべての距離', near: `${N.near} m 未満` },
     fixes: { none: 'なし', cw: '時計回りとして補正', wrong: '逆回りとして補正 (対照)' },
-    note: `回転式の LiDAR は 1 周に 0.1 秒かかり、${N.speed} m/s (走行 ${N.drive}) ではその間に車が ${N.metres} m 進みます。KITTI raw のスキャンはこれを補正していません。記録された速度とヨーレートを使って、すべての点をカメラの撮影時刻に合わせると、見つかるヨーは ${N.yaw0}° から ${N.yaw1}° に動きます。回転方向を逆にして同じ補正をすると、サブセット間のばらつきが 2 倍になります (${N.spreadWrong}° 対 ${N.spreadCw}°)。つまり効果は本物ですが小さく、0.1° ほどです。この走行のもう 1 つの失敗は、これでは説明できません。${N.near} m 未満の点だけを使うと、探索はピッチ ${N.nearPitch}° に落ち、ヨーは ${N.nearSpread}° ばらつきます。補正してもそのままです (${N.nearPitchCw}°、${N.nearSpreadCw}°)。この原因はまだ分かっていません。`,
+    note: `回転式の LiDAR は 1 周に 0.1 秒かかり、${N.speed} m/s (走行 ${N.drive}) ではその間に車が ${N.metres} m 進みます。KITTI raw のスキャンはこれを補正していません。記録された速度とヨーレートを使って、すべての点をカメラの撮影時刻に合わせると、見つかるヨーは ${N.yaw0}° から ${N.yaw1}° に動きます。回転方向を逆にして同じ補正をすると ${N.yawWrong}° です。この差は、サブセット間のばらつき (${N.spreadMin}°〜${N.spreadMax}°) に比べて小さく、ばらつきの大部分は、${N.subsets} 個のうち 1 個のサブセットが 3 つの行すべてで ${N.farMin}°〜${N.farMax}° に落ちることから来ています。つまり、補正が役に立つかどうかは、この探索では判断できません。判断できるのは、下の直接のテストです。この走行のもう 1 つの失敗も、補正では説明できません。${N.near} m 未満の点だけを使うと、探索はピッチ ${N.nearPitch}° に落ち、補正しても ${N.nearPitchCw}° です。ヨーのばらつきは ${N.nearSpread}° から ${N.nearSpreadCw}° に増えます。この原因はまだ分かっていません。`,
     caveat: `フレームの ${N.subsets} 個のサブセットでの平均 ± ばらつき、エッジは両方の種類、値は KITTI のキャリブレーションからのずれです (0 なら完全に一致。テストの許容はヨー ${TOL.yaw}°、ピッチ ${TOL.pitch}°)。1 周の間、速度とヨーレートは一定と仮定しています。走行は 1 本です。`,
     source: 'camera-lidar-perception runs/deskew_0002_both_*.json、score_optimum_both_near15.json',
     spinTitle: 'どちら向きに回るのか',

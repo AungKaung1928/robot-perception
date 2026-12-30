@@ -103,10 +103,10 @@ const byShare = Object.entries(shares)
   .map(([d, v]) => ({ drive: d.split('_')[4], share: v.share_mean }))
   .sort((a, b) => a.share - b.share)
 export const GROUND = { least: byShare[0], most: byShare[byShare.length - 1], drives: byShare.length }
-// The same search with those ground points dropped (second score): the drive that was inside the prediction and left it.
+// The same search with those ground points dropped (second score): the drive whose pitch was inside the prediction and left it.
 const dropped = tuned(noGround as { drives: RawDrive[] })
-const left = dropped.find((r) => !(yawOk(r) && pitchOk(r)) && RUNS.both.some((b) => b.drive === r.drive && yawOk(b) && pitchOk(b)))!
-export const REMOVED = { drive: left.drive, yaw: left.yaw[0], pitch: left.pitch[0], minHeight: noGround.min_height_m }
+const left = dropped.find((r) => !pitchOk(r) && RUNS.both.some((b) => b.drive === r.drive && pitchOk(b)))!
+export const REMOVED = { drive: left.drive, yaw: left.yaw[0], pitch: left.pitch[0], before: RUNS.both.find((b) => b.drive === left.drive)!.pitch[0], minHeight: noGround.min_height_m }
 // A parked car: one scene, so the spread over subsets says nothing.
 export const PARKED = RUNS.oriented.filter((r) => r.speed < 0.1).map((r) => r.drive)
 

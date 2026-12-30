@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { BINS, DRIVE, FAR, FLIPPED, FRAMES, F_PX, HEADLINE, KINDS, NEAR, OTHER_DRIVES, PLOT_MAX_M, binOf, flipped, headline, isRotation, otherSeen, predicted, rowOf, third, sizesOf } from './content/fusion'
 import type { Axis, Kind } from './content/fusion'
 import { FusionWhy } from './FusionWhy'
+import { CORRECTED } from './content/corrected'
 import { useLang } from './i18n'
 
 const W = 640
@@ -102,7 +103,8 @@ const T = {
 const sizeText = (kind: Axis, size: number) => (isRotation(kind) ? `${size > 0 ? '+' : '−'}${Math.abs(size)}°` : `${size > 0 ? '+' : '−'}${Math.abs(size) * 100} cm`)
 
 export function FusionChapter() {
-  const t = T[useLang()]
+  const lang = useLang()
+  const t = T[lang]
   const [kind, setKind] = useState<Kind>('pitch')
   const [si, setSi] = useState(2) // third of the four measured sizes: 1 degree, 10 cm
   const [sign, setSign] = useState(1)
@@ -225,6 +227,7 @@ export function FusionChapter() {
         <p className="muted">{t.note}</p>
         <p className="muted" id="fu-limit">{t.limit}</p>
         <p className="muted">{t.data}</p>
+        <p className="muted" id="fu-corrected">{CORRECTED.fusion[lang]}</p>
         <p className="muted">
           <a href="https://github.com/AungKaung1928/camera-lidar-perception" lang="en">
             {t.source}

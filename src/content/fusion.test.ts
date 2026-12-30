@@ -52,18 +52,18 @@ describe('what the chapter prints', () => {
   })
   it('summary table as printed (source README result table)', () => {
     expect(headline.map((r) => [r.axis, r.size, r.shift[NEAR].toFixed(1), r.shift[FAR].toFixed(1), r.edgePct.toFixed(1), r.worsePct])).toEqual([
-      ['yaw', 1, '15.5', '14.3', '35.4', 100],
-      ['yaw', -1, '15.6', '14.4', '21.6', 95],
-      ['pitch', 1, '13.1', '12.6', '16.2', 93],
-      ['pitch', -1, '13.1', '12.6', '3.5', 45],
+      ['yaw', 1, '15.5', '14.3', '36.3', 100],
+      ['yaw', -1, '15.6', '14.4', '22.2', 95],
+      ['pitch', 1, '13.1', '12.6', '16.6', 93],
+      ['pitch', -1, '13.1', '12.6', '3.6', 44],
       ['roll', 1, '6.1', '3.9', '2.1', 71],
-      ['roll', -1, '6.1', '3.9', '4.3', 73],
-      ['tx', 0.1, '9.8', '2.7', '16.6', 100],
-      ['tx', -0.1, '9.8', '2.7', '7.6', 89],
+      ['roll', -1, '6.1', '3.9', '4.4', 72],
+      ['tx', 0.1, '9.8', '2.7', '17.0', 100],
+      ['tx', -0.1, '9.8', '2.7', '7.9', 88],
       ['ty', 0.1, '9.6', '2.7', '1.9', 49],
-      ['ty', -0.1, '9.8', '2.7', '4.4', 92],
+      ['ty', -0.1, '9.8', '2.7', '4.6', 92],
       ['tz', 0.1, '4.9', '0.8', '2.0', 73],
-      ['tz', -0.1, '4.9', '0.8', '4.0', 82],
+      ['tz', -0.1, '4.9', '0.8', '4.1', 82],
     ])
   })
   it('the note: -1 degree of pitch is flagged in under half of the frames, yaw in at least 95 %', () => {
@@ -71,7 +71,7 @@ describe('what the chapter prints', () => {
     expect(Math.min(rowOf('yaw', 1).worsePct, rowOf('yaw', -1).worsePct)).toBeGreaterThanOrEqual(95)
   })
   it('no measured number is typed into the chapter text', () => {
-    for (const typed of ['12.6', '9.8', '2.7', '154', ' 45 %', ' 93 %', '721']) expect(src).not.toContain(typed)
+    for (const typed of ['12.6', '9.8', '2.7', '154', ' 44 %', ' 93 %', '721']) expect(src).not.toContain(typed)
   })
 })
 
@@ -83,10 +83,10 @@ describe('the limit paragraph (camera-lidar-perception runs/pitch_decide.json, r
     expect(src).toContain('ほぼ同じ画素数')
     expect(rowOf('yaw', 1).shift[FAR]).toBeGreaterThan(1.1 * predicted('yaw', 1, 30))
   })
-  it('other drives as printed: 3 moving drives, yaw 84 / 90 %, pitch 84 / 55 %, drive 0013 blind the other way (53 against 95 %)', () => {
+  it('other drives as printed: 3 moving drives, yaw 80 / 90 %, pitch 84 / 47 %, drive 0013 blind the other way (53 against 93 %)', () => {
     expect(OTHER_DRIVES).toBe(3)
-    expect((['yaw +1', 'yaw -1', 'pitch +1', 'pitch -1'] as const).map(otherSeen)).toEqual([84, 90, 84, 55])
-    expect([FLIPPED.split('_')[4], flipped.plus, flipped.minus]).toEqual(['0013', 53, 95])
+    expect((['yaw +1', 'yaw -1', 'pitch +1', 'pitch -1'] as const).map(otherSeen)).toEqual([80, 90, 84, 47])
+    expect([FLIPPED.split('_')[4], flipped.plus, flipped.minus]).toEqual(['0013', 53, 93])
     // "weaker": every direction is seen less often than on the chapter's own drive
     expect(otherSeen('yaw +1')).toBeLessThan(rowOf('yaw', 1).worsePct)
     expect(otherSeen('yaw -1')).toBeLessThan(rowOf('yaw', -1).worsePct)
@@ -120,6 +120,6 @@ describe('the limit paragraph (camera-lidar-perception runs/pitch_decide.json, r
     expect(src).toContain('ピッチは両方向とも保ちましたが')
   })
   it('no number of the limit paragraph is typed into the chapter text', () => {
-    for (const typed of [' 84 %', ' 90 %', ' 55 %', ' 53 %', '0013', '14.3', '15.5', ' 81 %', ' 68 %', '0046']) expect(src).not.toContain(typed)
+    for (const typed of [' 84 %', ' 90 %', ' 80 %', ' 47 %', ' 53 %', '0013', '14.3', '15.5', ' 81 %', ' 68 %', '0046']) expect(src).not.toContain(typed)
   })
 })

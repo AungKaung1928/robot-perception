@@ -24,7 +24,7 @@ In chapter 2, a 27k-parameter soft-argmax head finds the cube to 0.59 mm median 
 | 5. Max-pool is the NMS | 0.18 ms to decode peaks with a max-pool |
 | 6. Same detector, real photos | 0.91 → 0.006 mAP, renders → real photos (0.015 after training on textured renders: better, still not usable; on the photos 353 of the 398 confident detections are called box, 264 of them on no object) |
 | 7. Shrink the detector | 2.6× faster with INT8, one CPU thread (pruning half the channels leaves 49 % of the multiply-adds and still 63 % of the time) |
-| 8. One degree off | 12.6 px shift of far LiDAR points in the image for 1° of pitch error (real KITTI drive; a label-free edge check sees +1° in 93 % of frames and −1° in 45 %, because its score is lower at −1° than at the true calibration) |
+| 8. One degree off | 12.6 px shift of far LiDAR points in the image for 1° of pitch error (real KITTI drive; a label-free edge check sees +1° in 93 % of frames and −1° in 44 %, because its score is lower at −1° than at the true calibration) |
 | 9. What the box keeps | 59 % of a far object's LiDAR points still land in its camera box at 2° of yaw error (78 % under 20 m; real KITTI drive) |
 | 10. Find the error without labels | 0 / 3 held-out drives where a label-free search found the pitch calibration within 0.3° (yaw within 0.2°: 2 of 3; real KITTI drives) |
 | 11. Where is the ground? | 0.82–0.84 of the ground points are ground for both a fixed height cut and a fitted plane (6 real KITTI LiDAR scans; the plane fit takes 69–94 ms a scan, the cut 0.40–0.67 ms) |
