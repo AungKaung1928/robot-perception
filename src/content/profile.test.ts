@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import src from '../Int8Chapter.tsx?raw'
 import raw from '../data/int8/op_profile.json'
+import { rows } from './int8'
 import { PROFILE, ofFp32, prof, profile } from './profile'
 
 describe('operator profile (mujoco-clutter-detect runs/op_profile.json)', () => {
@@ -24,6 +25,10 @@ describe('operator profile (mujoco-clutter-detect runs/op_profile.json)', () => 
   it('convolution operators are the ones with conv in their name: Conv, FusedConv, QLinearConv, ConvInteger', () => {
     const names = new Set(Object.values(raw.graphs).flatMap((g) => Object.keys(g.by_op_ms)).filter((op) => /conv/i.test(op)))
     expect([...names].sort()).toEqual(['Conv', 'ConvInteger', 'FusedConv', 'QLinearConv'])
+  })
+  it('dynamic INT8 quantises activations too, with ranges found at run time: the label says so', () => {
+    expect(raw.graphs['detector_int8_dynamic.onnx'].by_op_ms).toHaveProperty('DynamicQuantizeLinear')
+    expect(rows.find((r) => r.id === 'int8-dynamic')!.label).toEqual({ en: 'INT8 dynamic (activation ranges set at run time)', ja: 'INT8 動的 (活性値の範囲は実行時に決定)' })
   })
   it('the note is written in both languages from the same values', () => {
     expect(src).toContain('leaves ${P.pruneMacs} % of the multiply-adds and still ${P.pruneMs} % of the time')

@@ -61,7 +61,7 @@ const T = {
     share: 'Shift as a share of the box width',
     measured: (far: boolean, s: string) => `Measured: points kept, objects ${far ? `at ${N.split} m or more` : `under ${N.split} m`}, ${s}`,
     rule: {
-      rot: `Rotation: the points shift by f × tan(angle), the same at every distance, and the box is f × width / distance wide (f = ${N.f} px). The share is distance × tan(angle) / width: the focal length drops out, the distance stays.`,
+      rot: `Rotation: for an object at the image centre the points shift by f × tan(angle), the same at every distance, and the box is f × width / distance wide (f = ${N.f} px). The share is distance × tan(angle) / width: the focal length drops out, the distance stays.`,
       trans: `Sideways offset: the points shift by f × offset / distance and the box is f × width / distance wide. The share is offset / width: the distance drops out too.`,
     },
     table: `Measured on ${N.objects} real objects: how much of an object stays in its box`,
@@ -92,7 +92,7 @@ const T = {
     share: 'ボックスの幅に対するずれの割合',
     measured: (far: boolean, s: string) => `計測値: 残った点の割合、${far ? `${N.split} m 以上` : `${N.split} m 未満`}の物体、${s}`,
     rule: {
-      rot: `回転: 点のずれは f × tan(角度) で、どの距離でも同じです。ボックスの幅は f × 物体の幅 / 距離です (f = ${N.f} px)。割合は 距離 × tan(角度) / 物体の幅 になり、焦点距離は消えて距離が残ります。`,
+      rot: `回転: 画像の中心にある物体では、点のずれは f × tan(角度) で、どの距離でも同じです。ボックスの幅は f × 物体の幅 / 距離です (f = ${N.f} px)。割合は 距離 × tan(角度) / 物体の幅 になり、焦点距離は消えて距離が残ります。`,
       trans: `横方向のずれ: 点のずれは f × オフセット / 距離、ボックスの幅は f × 物体の幅 / 距離です。割合は オフセット / 物体の幅 になり、距離も消えます。`,
     },
     table: `実際の物体 ${N.objects} 個での計測: 物体の点がボックスにどれだけ残るか`,

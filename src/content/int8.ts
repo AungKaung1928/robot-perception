@@ -35,7 +35,7 @@ export const rows: Row[] = [
   { id: 'classical', label: { en: 'Classical pipeline (background subtraction + watershed)', ja: '古典的パイプライン (背景差分 + watershed)' }, map: base['bgsub+ws'].mAP, ms1: CLASSICAL_MS_RESULTS_MD, ms4: null, mb: null },
   { id: 'fp32', label: { en: 'fp32 detector, ONNX Runtime', ja: 'fp32 検出器、ONNX Runtime' }, map: qm.ref.score.mAP, ms1: qm.ref.latency_ms['1t'], ms4: qm.ref.latency_ms['4t'], mb: MB(qm.ref.bytes) },
   { id: 'int8-static', label: { en: 'INT8 static (calibrated activations)', ja: 'INT8 静的 (活性値をキャリブレーション)' }, map: qm.score.mAP, ms1: qm.latency_ms['1t'], ms4: qm.latency_ms['4t'], mb: MB(qm.bytes) },
-  { id: 'int8-dynamic', label: { en: 'INT8 dynamic (weights only)', ja: 'INT8 動的 (重みのみ)' }, map: qd.score.mAP, ms1: qd.latency_ms['1t'], ms4: qd.latency_ms['4t'], mb: MB(qd.bytes) },
+  { id: 'int8-dynamic', label: { en: 'INT8 dynamic (activation ranges set at run time)', ja: 'INT8 動的 (活性値の範囲は実行時に決定)' }, map: qd.score.mAP, ms1: qd.latency_ms['1t'], ms4: qd.latency_ms['4t'], mb: MB(qd.bytes) },
   { id: 'prune25', label: { en: 'Pruned 25 % of channels, fine-tuned', ja: 'チャネル 25 % を枝刈り、ファインチューニング' }, map: p25.score.mAP, ms1: p25.latency_ms.onnxrt_1t, ms4: null, mb: MB(p25.bytes) },
   { id: 'prune50', label: { en: 'Pruned 50 % of channels, fine-tuned', ja: 'チャネル 50 % を枝刈り、ファインチューニング' }, map: p50.score.mAP, ms1: p50.latency_ms.onnxrt_1t, ms4: null, mb: MB(p50.bytes) },
   { id: 'prune50-int8', label: { en: 'Pruned 50 % + INT8', ja: '50 % 枝刈り + INT8' }, map: p50.int8.score.mAP, ms1: p50.int8.latency_ms.onnxrt_1t, ms4: null, mb: MB(p50.int8.bytes) },
