@@ -1,6 +1,6 @@
-import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import readme from '../README.md?raw'
+import gif from '../docs/media/pixel-fall.gif?url'
 import page from '../index.html?raw'
 import raw from './data/walkthrough.json'
 import { TABLE, facts } from './content/pixelFall'
@@ -54,9 +54,8 @@ describe('README chapter table = overview cards', () => {
 
 describe('README Pixel Fall paragraph = the figure and its data', () => {
   it('links to the recorded animation', () => {
-    const gif = 'docs/media/pixel-fall.gif'
-    expect(readme).toContain(`src="${gif}"`)
-    expect(existsSync(gif)).toBe(true)
+    expect(readme).toContain(`src="${gif.slice(1)}"`)
+    expect(gif).toBe('/docs/media/pixel-fall.gif')
   })
   it('quotes the opening picture and the 2,000-picture run', () => {
     const d = raw as Walkthrough
