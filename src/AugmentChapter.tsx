@@ -133,7 +133,7 @@ export function AugmentChapter() {
       <section className="panel" aria-labelledby="aug-table-h">
         <h2 id="aug-table-h">{t.table}</h2>
         <div className="table-scroll">
-          <table>
+          <table id="aug-table">
             <thead>
               <tr>
                 {t.cols.map((c, i) => (

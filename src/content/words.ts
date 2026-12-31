@@ -122,6 +122,10 @@ export const WORDS = {
     en: ['Median, p95', 'sort all errors: the median is the middle one, and 95 % of them are not larger than p95 (the 95th percentile).'],
     ja: ['中央値、p95', '誤差を小さい順に並べたとき、中央値は真ん中の値。p95 (95 パーセンタイル) は、95 % の誤差がそれ以下になる値です。'],
   },
+  motionDistortion: {
+    en: ['Motion distortion', 'the LiDAR moves while it turns, so the points of one sweep are measured from slightly different places and the scene comes out bent.'],
+    ja: ['動きによる歪み', 'LiDAR は回っている間にも車と一緒に進みます。1 周の点が少しずつ違う場所から測られるので、形が歪みます。'],
+  },
   nms: {
     en: ['NMS', 'non-maximum suppression: when several detections describe the same object, keep the best one and drop the others.'],
     ja: ['NMS', '同じ物体に複数の検出が付いたとき、最も良いものだけを残して他を捨てる処理。'],
@@ -159,8 +163,12 @@ export const WORDS = {
     ja: ['ドメインランダム化', '学習用のシーンをレンダリングするたびに色や光を変えること。1 つの見た目だけに頼れなくなります。'],
   },
   ransac: {
-    en: ['RANSAC', 'picks a few points at random, lays a plane through them, counts how many other points lie close to it, repeats, and keeps the best plane.'],
-    ja: ['RANSAC', '点をいくつかランダムに選んで平面を通し、近くにある点を数えます。これを繰り返し、最も良い平面を残します。'],
+    en: ['RANSAC', 'picks a few points at random, lays a plane through them, counts how many other points lie close to it, repeats, and keeps the best plane. The points close to the plane are its inliers.'],
+    ja: ['RANSAC', '点をいくつかランダムに選んで平面を通し、近くにある点を数えます。これを繰り返し、最も良い平面を残します。平面の近くにある点をインライアと呼びます。'],
+  },
+  rayCast: {
+    en: ['Ray-cast model', 'a calculation that follows each laser beam in a straight line to the first surface it hits. It needs no robot and no full simulator.'],
+    ja: ['レイキャストモデル', 'レーザーの線を 1 本ずつまっすぐ伸ばし、最初に当たる面を求める計算。ロボットも本格的なシミュレータも使いません。'],
   },
   recall: {
     en: ['Recall', 'the share of the real objects that were found.'],
@@ -224,8 +232,8 @@ export const WORDS_OF: Record<ChapterId, readonly WordId[]> = {
   int8: ['int8', 'logits', 'calibImages', 'pruning', 'fineTune', 'cnn', 'macs', 'classical', 'onnx', 'thread', 'decoding', 'map'],
   fusion: ['lidar', 'extrinsic', 'pitchYaw', 'focal', 'opticalAxis', 'edge', 'kitti'],
   box: ['lidar', 'box', 'pitchYaw', 'focal', 'median', 'kitti'],
-  search: ['extrinsic', 'pitchYaw', 'edge', 'scanRing', 'heldout', 'sweep', 'control', 'interval'],
-  ground: ['lidar', 'ransac', 'pitchYaw', 'kitti'],
-  augment: ['augmentation', 'randomisation', 'render', 'map', 'seed'],
+  search: ['extrinsic', 'pitchYaw', 'edge', 'scanRing', 'heldout', 'sweep', 'motionDistortion', 'control', 'interval'],
+  ground: ['lidar', 'ransac', 'pitchYaw', 'rayCast', 'median', 'kitti'],
+  augment: ['augmentation', 'randomisation', 'render', 'map', 'recall', 'seed'],
   clock: ['stamp', 'lidar', 'sweep', 'edge', 'control', 'interval', 'kitti'],
 }

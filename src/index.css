@@ -1153,6 +1153,10 @@ td.num {
   #int8-table thead th.num {
     min-width: 5.8em;
   }
+  #aug-table th:nth-child(2),
+  #aug-table td:nth-child(2) {
+    min-width: 5.2em;
+  }
   /* A one-word first heading over single digits (training seed) must not break letter by letter. */
   .table-scroll thead th:first-child {
     min-width: 4.5em;
