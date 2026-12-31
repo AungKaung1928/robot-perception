@@ -11,11 +11,11 @@ describe('sweep motion correction on drive 0002 (camera-lidar-perception runs/de
   it('six rows as the source README prints them: yaw and pitch found, mean +- spread', () => {
     expect(DESKEW.map((r) => `${r.range} ${r.fix}: ${r.yaw[0].toFixed(2)} ${r.yaw[1].toFixed(2)} | ${r.pitch[0].toFixed(2)} ${r.pitch[1].toFixed(2)}`)).toEqual([
       'all none: -0.33 0.73 | 0.01 0.21',
-      'all cw: -0.19 0.78 | 0.03 0.21',
-      'all wrong: -0.36 0.70 | 0.02 0.22',
+      'all cw: -0.18 0.78 | 0.01 0.20',
+      'all wrong: -0.39 0.69 | 0.02 0.22',
       'near none: -0.17 0.10 | -1.31 0.43',
-      'near cw: 0.26 0.52 | -1.29 0.41',
-      'near wrong: -0.47 0.34 | -1.34 0.36',
+      'near cw: 0.28 0.51 | -1.30 0.40',
+      'near wrong: -0.47 0.33 | -1.34 0.38',
     ])
   })
   it('each file is the setting its row names', () => {
@@ -51,10 +51,10 @@ describe('sweep motion correction on drive 0002 (camera-lidar-perception runs/de
 describe('spin direction (camera-lidar-perception runs/spin_check.json)', () => {
   it('rows as the source README prints them: clockwise, none, counter-clockwise', () => {
     expect(SPIN_DECIDING.map(spin).map((d) => `${d.drive} ${d.speed.toFixed(1)} ${d.yawRate.toFixed(2)} | ${d.cw.toFixed(1)} ${d.none.toFixed(1)} ${d.ccw.toFixed(1)}`)).toEqual([
-      '0002 10.4 0.04 | 48.4 49.2 51.5',
-      '0001 9.7 0.01 | 41.3 41.8 42.7',
-      '0013 11.7 0.02 | 51.7 52.9 55.3',
-      '0046 3.7 0.19 | 39.8 63.2 85.4',
+      '0002 10.4 0.04 | 48.4 49.2 51.6',
+      '0001 9.7 0.01 | 41.3 41.8 42.8',
+      '0013 11.7 0.02 | 51.7 52.9 55.5',
+      '0046 3.7 0.19 | 40.0 63.2 85.2',
     ])
     expect([SPIN.length, SPIN_PAIRS]).toEqual([7, 20])
   })
@@ -78,6 +78,6 @@ describe('spin direction (camera-lidar-perception runs/spin_check.json)', () => 
     expect(src).not.toContain('not settled here')
     expect(src).not.toContain('ここでは解決していません')
     const gain = ['0002', '0001', '0013'].map((d) => spin(d).none - spin(d).cw)
-    expect([Math.min(...gain).toFixed(1), Math.max(...gain).toFixed(1), (spin('0046').none - spin('0046').cw).toFixed(1)]).toEqual(['0.5', '1.2', '23.4'])
+    expect([Math.min(...gain).toFixed(1), Math.max(...gain).toFixed(1), (spin('0046').none - spin('0046').cw).toFixed(1)]).toEqual(['0.5', '1.1', '23.1'])
   })
 })
