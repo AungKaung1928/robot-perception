@@ -1149,6 +1149,10 @@ td.num {
   .table-scroll thead th.num {
     white-space: normal;
   }
+  /* Short Japanese headings must not break letter by letter either. */
+  #int8-table thead th.num {
+    min-width: 5.8em;
+  }
   /* A one-word first heading over single digits (training seed) must not break letter by letter. */
   .table-scroll thead th:first-child {
     min-width: 4.5em;

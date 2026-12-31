@@ -26,6 +26,10 @@ export const WORDS = {
     en: ['Classical pipeline', 'hand-written image rules (colour thresholds, outlines, shapes) without a trained network.'],
     ja: ['古典的パイプライン', '学習したネットワークを使わず、人が書いた画像処理のルール (色のしきい値、輪郭、形) だけで動く手順。'],
   },
+  classIgnored: {
+    en: ['Class, class ignored', 'the class is the kind of object: box, cylinder or sphere. With the class ignored, a detection counts when its box is right, whatever name it gives.'],
+    ja: ['クラス、クラス無視', 'クラスは物体の種類 (box、cylinder、sphere)。クラスを無視する場合は、名前が違ってもボックスの位置が合っていれば正解と数えます。'],
+  },
   cnn: {
     en: ['CNN', 'convolutional neural network: small filters slide over the image, and training on examples sets their values.'],
     ja: ['CNN', '畳み込みニューラルネットワーク。小さなフィルタを画像の上で動かし、その値は例を使った学習で決まります。'],
@@ -37,6 +41,10 @@ export const WORDS = {
   control: {
     en: ['Control', 'the same test with a deliberately wrong or different input. It shows what the test reports when the idea cannot be the reason.'],
     ja: ['対照', 'わざと間違えた、または別の入力で行う同じテスト。考えた理由が当てはまらないとき、テストが何を示すかが分かります。'],
+  },
+  decoding: {
+    en: ['Decoding', 'the last step, which reads the network’s score map and turns it into a list of boxes: max-pool, keep the best scores (top-k), look up their sizes (gather).'],
+    ja: ['デコード', '最後の処理。ネットワークのスコアの地図を読み、ボックスの一覧に変えます。max-pool をかけ、スコアの高いものを残し (top-k)、その大きさを取り出します (gather)。'],
   },
   edge: {
     en: ['Edge', 'in an image, a line where brightness changes suddenly. In a LiDAR scan, a place where the distance jumps from one point to the next.'],
@@ -79,8 +87,8 @@ export const WORDS = {
     ja: ['色相、彩度', '色相は色の種類 (赤、緑、青など)、彩度は色の鮮やかさ。灰色のテーブルは彩度がほとんどありません。'],
   },
   int8: {
-    en: ['fp32, INT8', 'two ways to store a number: a 32-bit decimal, or a whole number with only 256 possible values. INT8 is smaller and faster, but it rounds.'],
-    ja: ['fp32、INT8', '数の表し方。fp32 は 32 ビットの小数、INT8 は 256 通りしかない整数です。INT8 は小さくて速い代わりに、値が丸められます。'],
+    en: ['fp32, INT8', 'two ways to store a number: a 32-bit decimal, or a whole number with only 256 possible values. INT8 is smaller and faster, but it rounds. Changing fp32 to INT8 is called quantising.'],
+    ja: ['fp32、INT8', '数の表し方。fp32 は 32 ビットの小数、INT8 は 256 通りしかない整数です。INT8 は小さくて速い代わりに、値が丸められます。fp32 から INT8 に変えることを量子化と呼びます。'],
   },
   iou: {
     en: ['IoU', 'intersection over union: the area two boxes share, divided by the area they cover together. 1 is a perfect match, 0 no overlap.'],
@@ -97,6 +105,10 @@ export const WORDS = {
   logits: {
     en: ['Logits, activations', 'activations are the values that flow between the layers of a network. Logits are the ones just before the softmax.'],
     ja: ['ロジット、活性値', '活性値はネットワークの層の間を流れる値。ロジットは softmax に入る直前の値です。'],
+  },
+  macs: {
+    en: ['Multiply-adds', 'the number of multiply-and-add steps a network needs for one image, a common measure of its size in work.'],
+    ja: ['積和演算', '画像 1 枚に必要な「掛けて足す」計算の回数。ネットワークの計算量の目安です。'],
   },
   map: {
     en: ['mAP', 'the mean of AP over all classes. With @[.5:.95] it is also the mean over ten IoU thresholds, so loose boxes cost points.'],
@@ -121,6 +133,10 @@ export const WORDS = {
   opencv: {
     en: ['OpenCV', 'a library of classic image operations. Here a person wrote the rule (keep colourful pixels, take the largest blob); nothing is learned.'],
     ja: ['OpenCV', '古典的な画像処理のライブラリ。ここでは規則を人が書いています (色の鮮やかな画素を残し、最も大きい塊を選ぶ)。学習はしません。'],
+  },
+  opticalAxis: {
+    en: ['Optical axis', 'the straight line out of the middle of the lens. A point on it lands in the centre of the image.'],
+    ja: ['光軸', 'レンズの中心からまっすぐ前に伸びる線。この線の上にある点は画像の中央に写ります。'],
   },
   pinhole: {
     en: ['Pinhole formula', 'treats the lens as one tiny hole that light passes in straight lines. It gives how much of the table one pixel covers.'],
@@ -203,10 +219,10 @@ export const WORDS_OF: Record<ChapterId, readonly WordId[]> = {
   detect: ['opencv', 'hue', 'scalar', 'cnn', 'head', 'median', 'radial', 'onnx', 'thread', 'validation', 'seed', 'interval'],
   keypoints: ['featureMap', 'argmax', 'softmax', 'softargmax', 'head', 'median', 'int8', 'logits', 'radial', 'calibImages'],
   map: ['box', 'classical', 'iou', 'recall', 'ap', 'map', 'validation'],
-  peaks: ['heatmap', 'maxpool', 'confidence', 'nms', 'int8'],
-  real: ['render', 'randomisation', 'confidence', 'iou', 'ap', 'map', 'augmentation', 'interval'],
-  int8: ['int8', 'calibImages', 'pruning', 'fineTune', 'thread', 'map'],
-  fusion: ['lidar', 'extrinsic', 'pitchYaw', 'focal', 'edge', 'kitti'],
+  peaks: ['heatmap', 'maxpool', 'confidence', 'nms', 'decoding', 'validation', 'int8'],
+  real: ['render', 'randomisation', 'classIgnored', 'confidence', 'iou', 'ap', 'map', 'augmentation', 'control', 'seed', 'interval'],
+  int8: ['int8', 'logits', 'calibImages', 'pruning', 'fineTune', 'cnn', 'macs', 'classical', 'onnx', 'thread', 'decoding', 'map'],
+  fusion: ['lidar', 'extrinsic', 'pitchYaw', 'focal', 'opticalAxis', 'edge', 'kitti'],
   box: ['lidar', 'box', 'pitchYaw', 'focal', 'median', 'kitti'],
   search: ['extrinsic', 'pitchYaw', 'edge', 'scanRing', 'heldout', 'sweep', 'control', 'interval'],
   ground: ['lidar', 'ransac', 'pitchYaw', 'kitti'],

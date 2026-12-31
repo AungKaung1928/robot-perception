@@ -110,7 +110,7 @@ export function Int8Chapter() {
     <section className="panel" aria-labelledby="table-h">
       <h2 id="table-h">{t.table}</h2>
       <div className="table-scroll">
-        <table>
+        <table id="int8-table">
           <thead>
             <tr>
               {t.cols.map((c, i) => (
