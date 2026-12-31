@@ -171,8 +171,8 @@ export const WORDS = {
     ja: ['レイキャストモデル', 'レーザーの線を 1 本ずつまっすぐ伸ばし、最初に当たる面を求める計算。ロボットも本格的なシミュレータも使いません。'],
   },
   photometric: {
-    en: ['Photometric, geometric', 'photometric changes touch only the colours: brightness, contrast, gamma (how dark the mid-tones are), gain (one factor per colour channel). Geometric changes move the picture: flip, shift.'],
-    ja: ['測光、幾何', '測光の拡張は色だけを変えます。明るさ、コントラスト、ガンマ (中間の明るさの濃さ)、ゲイン (色のチャネルごとの倍率) です。幾何の拡張は画像の位置を変えます (反転、平行移動)。'],
+    en: ['Photometric, geometric', 'photometric changes touch only the colours: brightness, contrast, gamma (how dark the mid-tones are), gain (one factor per colour channel), a little noise. Geometric changes move the picture: flip, shift.'],
+    ja: ['測光、幾何', '測光の拡張は色だけを変えます。明るさ、コントラスト、ガンマ (中間の明るさの濃さ)、ゲイン (色のチャネルごとの倍率)、少しのノイズです。幾何の拡張は画像の位置を変えます (反転、平行移動)。'],
   },
   epoch: {
     en: ['Epoch', 'one pass of the training through all its images.'],

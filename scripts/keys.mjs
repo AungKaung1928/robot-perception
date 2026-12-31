@@ -7,6 +7,7 @@ import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { WORDS_OF } from '../src/content/words.ts'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 // No argument: everything. `tabs` = the Tab walk through every chapter, `rest` = all other checks; the two use their own
@@ -362,7 +363,8 @@ checksOf: try {
   const shut = await words()
   await click('words-open')
   const wide = await words()
-  report('Words: closed on open, a click shows one meaning per term', shut === 'false 7 7 0' && wide === 'true 7 7 1' ? [] : [`before: ${shut}, after: ${wide}`])
+  const n = WORDS_OF.clock.length
+  report('Words: closed on open, a click shows one meaning per term', n > 0 && shut === `false ${n} ${n} 0` && wide === `true ${n} ${n} 1` ? [] : [`${n} words in words.ts, before: ${shut}, after: ${wide}`])
 
   // Chapter 6, where the detections land: the image and model buttons swap the count table and its readout.
   await open('#/real')
