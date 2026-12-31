@@ -11,6 +11,10 @@ import { rotationShiftPx, translationShiftPx } from '../lib/reproject'
 // (scripts/bench_project.py; its README rounds it to 721).
 export const F_PX = 721.5
 
+/** A point in front of the camera and its mirror image behind it (metres, sideways and forward): both divide to the
+ * same pixel, `px` to the right of the optical axis. */
+export const MIRROR = { side: 2, z: 10, px: F_PX * (2 / 10) }
+
 export type Axis = 'pitch' | 'yaw' | 'roll' | 'tx' | 'ty' | 'tz'
 export const AXES: Axis[] = ['yaw', 'pitch', 'roll', 'tx', 'ty', 'tz']
 // The three errors the figure draws a formula for.

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BINS, DRIVE, FAR, FLIPPED, FRAMES, F_PX, HEADLINE, KINDS, NEAR, OTHER_DRIVES, wrongAsGood, PLOT_MAX_M, binOf, flipped, headline, isRotation, otherSeen, predicted, rowOf, third, sizesOf } from './content/fusion'
 import type { Axis, Kind } from './content/fusion'
+import { FusionBehind } from './FusionBehind'
 import { FusionWhy } from './FusionWhy'
 import { CORRECTED } from './content/corrected'
 import { Words } from './components/Words'
@@ -241,6 +242,7 @@ export function FusionChapter() {
         </p>
       </section>
       <FusionWhy />
+      <FusionBehind />
     </>
   )
 }

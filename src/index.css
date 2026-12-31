@@ -155,6 +155,12 @@ h3 {
   margin: 0;
 }
 
+/* Japanese headings break between phrases, never inside a word */
+:is(h1, h2, h3):lang(ja) {
+  line-break: strict;
+  word-break: auto-phrase;
+}
+
 h1 {
   font-size: clamp(var(--step-3), 1.25rem + 2.2vw, var(--step-4));
   font-weight: 600;
@@ -1118,6 +1124,18 @@ td.num {
   stroke-width: 5;
   opacity: 1;
 }
+/* Chapter 8, points behind the camera: the real point filled, its mirror image hollow. */
+.fb-front {
+  fill: var(--series-1);
+}
+.fb-behind {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.fb-camera {
+  fill: var(--ink);
+}
 /* Chapter 9 sketch: the camera box as a frame, kept points filled, points that left the box hollow. */
 .bx-box {
   fill: none;
@@ -1246,6 +1264,10 @@ td.num {
   #ck-table td.num {
     min-width: 4.6em;
     white-space: normal;
+  }
+  /* Off screen until the table is scrolled: a narrow last column made every row three times as high. */
+  #ck-table td:last-child {
+    min-width: 13em;
   }
 }
 /* A last card left alone in its row, with two columns and with three, fills the row. */

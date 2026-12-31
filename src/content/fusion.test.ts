@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import behindSrc from '../FusionBehind.tsx?raw'
 import src from '../FusionChapter.tsx?raw'
 import { rotationShiftPx, translationShiftPx } from '../lib/reproject'
-import { AXES, BINS, DRIVE, FAR, FLIPPED, FRAMES, F_PX, HEADLINE, NEAR, OTHER_DRIVES, wrongAsGood, binOf, flipped, headline, otherSeen, predicted, repairs, rowOf, rows, sizesOf, third } from './fusion'
+import { AXES, BINS, DRIVE, FAR, FLIPPED, FRAMES, F_PX, HEADLINE, MIRROR, NEAR, OTHER_DRIVES, wrongAsGood, binOf, flipped, headline, otherSeen, predicted, repairs, rowOf, rows, sizesOf, third } from './fusion'
 
 describe('reprojection formulas', () => {
   it('rotation: f * tan(angle), the same at every depth, same for either sign', () => {
@@ -122,5 +123,15 @@ describe('the limit paragraph (camera-lidar-perception runs/pitch_decide.json, r
   })
   it('no number of the limit paragraph is typed into the chapter text', () => {
     for (const typed of [' 84 %', ' 90 %', ' 80 %', ' 47 %', ' 53 %', '0013', '14.3', '15.5', ' 81 %', ' 68 %', '0046']) expect(src).not.toContain(typed)
+  })
+})
+
+describe('points behind the camera', () => {
+  it('the point in front and its mirror image behind divide to the same pixel', () => {
+    const u = (sideways: number, z: number) => (F_PX * sideways) / z
+    expect(u(-MIRROR.side, -MIRROR.z)).toBe(u(MIRROR.side, MIRROR.z))
+    expect(MIRROR.px).toBeCloseTo(u(MIRROR.side, MIRROR.z), 9)
+    expect(MIRROR.px.toFixed(0)).toBe('144')
+    expect(behindSrc).not.toContain('144')
   })
 })

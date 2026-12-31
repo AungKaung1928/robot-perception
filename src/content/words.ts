@@ -143,8 +143,8 @@ export const WORDS = {
     ja: ['光軸', 'レンズの中心からまっすぐ前に伸びる線。この線の上にある点は画像の中央に写ります。'],
   },
   pinhole: {
-    en: ['Pinhole formula', 'treats the lens as one tiny hole that light passes in straight lines. It gives how much of the table one pixel covers.'],
-    ja: ['ピンホールの式', 'レンズを、光がまっすぐ通る 1 つの小さな穴とみなす式。1 画素がテーブルのどれだけを覆うかが分かります。'],
+    en: ['Pinhole formula', 'treats the lens as one tiny hole that light passes in straight lines. One pixel covers 2 × distance × tan(half the field of view) / image height in pixels.'],
+    ja: ['ピンホールの式', 'レンズを、光がまっすぐ通る 1 つの小さな穴とみなす式。1 画素が覆う長さは、2 × 距離 × tan(画角の半分) / 画像の高さ (画素数) です。'],
   },
   pitchYaw: {
     en: ['Pitch, yaw, roll', 'the three ways to turn: tilting up or down, turning left or right, leaning to one side.'],
@@ -169,6 +169,18 @@ export const WORDS = {
   rayCast: {
     en: ['Ray-cast model', 'a calculation that follows each laser beam in a straight line to the first surface it hits. It needs no robot and no full simulator.'],
     ja: ['レイキャストモデル', 'レーザーの線を 1 本ずつまっすぐ伸ばし、最初に当たる面を求める計算。ロボットも本格的なシミュレータも使いません。'],
+  },
+  photometric: {
+    en: ['Photometric, geometric', 'photometric changes touch only the colours: brightness, contrast, gamma (how dark the mid-tones are), gain (one factor per colour channel). Geometric changes move the picture: flip, shift.'],
+    ja: ['測光、幾何', '測光の拡張は色だけを変えます。明るさ、コントラスト、ガンマ (中間の明るさの濃さ)、ゲイン (色のチャネルごとの倍率) です。幾何の拡張は画像の位置を変えます (反転、平行移動)。'],
+  },
+  epoch: {
+    en: ['Epoch', 'one pass of the training through all its images.'],
+    ja: ['エポック', '学習画像すべてを 1 回ずつ使うこと。'],
+  },
+  radPerSecond: {
+    en: ['rad/s', 'radians per second, the unit of turning speed. 1 rad/s is about 57° per second.'],
+    ja: ['rad/s', 'ラジアン毎秒。回転の速さの単位で、1 rad/s は毎秒約 57° です。'],
   },
   recall: {
     en: ['Recall', 'the share of the real objects that were found.'],
@@ -234,6 +246,6 @@ export const WORDS_OF: Record<ChapterId, readonly WordId[]> = {
   box: ['lidar', 'box', 'pitchYaw', 'focal', 'median', 'kitti'],
   search: ['extrinsic', 'pitchYaw', 'edge', 'scanRing', 'heldout', 'sweep', 'motionDistortion', 'control', 'interval'],
   ground: ['lidar', 'ransac', 'pitchYaw', 'rayCast', 'median', 'kitti'],
-  augment: ['augmentation', 'randomisation', 'render', 'map', 'recall', 'seed'],
-  clock: ['stamp', 'lidar', 'sweep', 'edge', 'control', 'interval', 'kitti'],
+  augment: ['augmentation', 'randomisation', 'photometric', 'render', 'map', 'recall', 'epoch', 'seed'],
+  clock: ['stamp', 'lidar', 'sweep', 'edge', 'radPerSecond', 'control', 'interval', 'kitti'],
 }
