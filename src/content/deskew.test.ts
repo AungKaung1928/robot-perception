@@ -74,7 +74,7 @@ describe('spin direction (camera-lidar-perception runs/spin_check.json)', () => 
   })
   it('the text states the measured result in both languages, and no longer calls it open', () => {
     expect(src).toContain('Clockwise, seen from above, fits best on all four drives')
-    expect(src).toContain('4 本の走行すべてで、上から見て時計回りが最もよく合いました')
+    expect(src).toContain('4 本のドライブすべてで、上から見て時計回りが最もよく合いました')
     expect(src).not.toContain('not settled here')
     expect(src).not.toContain('ここでは解決していません')
     const gain = ['0002', '0001', '0013'].map((d) => spin(d).none - spin(d).cw)
