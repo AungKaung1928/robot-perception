@@ -3,16 +3,31 @@ import { CARD, GRID, GROUND, GROUND_TOL_M, PARKED, RECOVER, REMOVED, RUNS, SCORE
 import type { Run, Score } from './content/search'
 import { SearchDeskew } from './SearchDeskew'
 import { CORRECTED } from './content/corrected'
+import { Words } from './components/Words'
 import { useLang } from './i18n'
 
 const W = 640
-const H = 320
-const M = { l: 44, r: 12, t: 26, b: 34 }
+const H = 336
+const M = { l: 44, r: 12, t: 26, b: 50 }
 const SPAN = GRID.hi + 0.2 // a little room so dots on the grid border are drawn whole
 const x = (yaw: number) => M.l + ((yaw + SPAN) / (2 * SPAN)) * (W - M.l - M.r)
 const y = (pitch: number) => M.t + ((SPAN - pitch) / (2 * SPAN)) * (H - M.t - M.b)
 const TICKS = [-2, -1, 0, 1, 2]
 const tick = (v: number) => (v < 0 ? `−${-v}` : String(v))
+
+// Drive names beside the rings: left of the ring when it lies left of the frame, else right; on each side at least
+// 20 units apart from top to bottom, so rings that fall together keep readable names.
+const ringLabels = (others: Run[]) => {
+  const next: Record<number, number> = { [-1]: 0, 1: 0 }
+  return [...others]
+    .sort((a, b) => b.pitch[0] - a.pitch[0])
+    .map((r) => {
+      const side = r.yaw[0] < -TOL.yaw ? -1 : 1
+      const ly = Math.min(Math.max(y(r.pitch[0]), next[side]), H - M.b - 8)
+      next[side] = ly + 20
+      return { r, side, ly }
+    })
+}
 
 const last = tally(RUNS.oriented)
 const pct = (v: number) => Math.round(v * 100)
@@ -141,6 +156,7 @@ export function SearchChapter() {
         <h1>{t.title}</h1>
         <p>{t.intro}</p>
       </section>
+      <Words id="search" />
       <section className="panel" aria-label={t.title}>
         <div className="controls">
           <div className="seg" role="group" aria-label={t.score}>
@@ -164,7 +180,7 @@ export function SearchChapter() {
               <g key={v}>
                 <line className={v ? 'fu-grid' : 'sr-zero'} x1={x(v)} x2={x(v)} y1={M.t} y2={H - M.b} />
                 <line className={v ? 'fu-grid' : 'sr-zero'} x1={M.l} x2={W - M.r} y1={y(v)} y2={y(v)} />
-                <text className="kp-axis" x={x(v)} y={H - M.b + 14} textAnchor="middle">
+                <text className="kp-axis" x={x(v)} y={H - M.b + 18} textAnchor="middle">
                   {tick(v)}
                 </text>
                 <text className="kp-axis" x={M.l - 6} y={y(v) + 4} textAnchor="end">
@@ -172,23 +188,22 @@ export function SearchChapter() {
                 </text>
               </g>
             ))}
-            <text className="kp-axis" x={W - M.r} y={H - 4} textAnchor="end">
+            <text className="kp-axis" x={W - M.r} y={H - 6} textAnchor="end">
               {t.xAxis}
             </text>
-            <text className="kp-axis" x={M.l} y={14}>
+            <text className="kp-axis" x={M.l} y={16}>
               {t.yAxis}
             </text>
             <rect className="bx-box" x={x(-TOL.yaw)} y={y(TOL.pitch)} width={x(TOL.yaw) - x(-TOL.yaw)} height={y(-TOL.pitch) - y(TOL.pitch)} />
-            {runs
-              .filter((r) => r !== open)
-              .map((r) => (
-                <g key={r.drive}>
-                  <circle className="sr-other" cx={x(r.yaw[0])} cy={y(r.pitch[0])} r={5} />
-                  <text className="kp-axis sr-name" x={x(r.yaw[0]) + 10} y={y(r.pitch[0]) + 4}>
-                    {r.drive}
-                  </text>
-                </g>
-              ))}
+            {ringLabels(runs.filter((r) => r !== open)).map(({ r, side, ly }) => (
+              <g key={r.drive}>
+                <circle className="sr-other" cx={x(r.yaw[0])} cy={y(r.pitch[0])} r={5} />
+                <line className="sr-other" x1={x(r.yaw[0]) + side * 5} y1={y(r.pitch[0])} x2={x(r.yaw[0]) + side * 20} y2={ly} />
+                <text className="kp-axis sr-name" x={x(r.yaw[0]) + side * 23} y={ly + 4} textAnchor={side < 0 ? 'end' : 'start'}>
+                  {r.drive}
+                </text>
+              </g>
+            ))}
             {open.points.map((p) => (
               <circle key={`${p.yaw} ${p.pitch}`} className="sr-dot" cx={x(p.yaw)} cy={y(p.pitch)} r={3 + (p.n - 1)} />
             ))}

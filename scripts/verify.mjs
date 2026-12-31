@@ -24,6 +24,7 @@ const CHAPTERS = [
   { id: 'search', svg: true },
   { id: 'ground', svg: true },
   { id: 'augment', svg: false },
+  { id: 'clock', svg: true },
 ]
 
 function findChrome() {
@@ -120,6 +121,9 @@ f.onload = () => setTimeout(() => {
       const right = el.getBoundingClientRect().right
       if (right > far && !contained(el)) { far = right; who = el.tagName.toLowerCase() + '.' + [...el.classList].join('.') }
     }
+  // Letters of the plots as drawn: the viewBox shrinks them on a phone.
+  const letters = [...f.contentDocument.querySelectorAll('.kp-axis')].map((e) => parseFloat(w.getComputedStyle(e).fontSize) * e.getScreenCTM().a)
+  document.body.append('LETTERS ' + (letters.length ? Math.min(...letters).toFixed(1) : 99) + ' ')
   document.body.append('PHONE ' + d.scrollWidth + ' ' + d.clientWidth + ' ' + who + ' ')
 }, 1000)
 f.src = '/' + location.search + location.hash
@@ -139,7 +143,11 @@ const phone = (hash, lang, w = 390) => {
   const p = load((w === 390 ? '_frame.html' : `_frame${w}.html`) + hash, { lang, shot: lang === 'en' && w === 390 ? `${hash.slice(2) || 'overview'}-phone.png` : undefined })
   const m = p.dom.match(/PHONE (\d+) (\d+) ([^ ]*)/)
   if (!m) return [`${w} px frame not measured`]
-  return Number(m[1]) > Number(m[2]) ? [`page is ${m[1]} px wide in a ${m[2]} px frame (sticks out furthest: ${m[3]})`] : []
+  const letters = Number(p.dom.match(/LETTERS ([\d.]+)/)?.[1] ?? 0)
+  return [
+    ...(Number(m[1]) > Number(m[2]) ? [`page is ${m[1]} px wide in a ${m[2]} px frame (sticks out furthest: ${m[3]})`] : []),
+    ...(letters < 9 ? [`plot letters are ${letters} px at ${w} px width, expected 9 or more`] : []),
+  ]
 }
 // Contents list: one link per chapter, in order.
 // Japanese page: no English-only line of 4+ words in the page body (external source links excepted; they cite English titles).

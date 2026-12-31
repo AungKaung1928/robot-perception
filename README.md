@@ -5,7 +5,7 @@
 [![CI](https://github.com/AungKaung1928/robot-perception/actions/workflows/ci.yml/badge.svg)](https://github.com/AungKaung1928/robot-perception/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/github/license/AungKaung1928/robot-perception)](LICENSE)
 
-How a robot turns camera pixels into object positions, in twelve chapters. Every number is measured, except the chapter 1 pixel size (a formula). English and Japanese.
+How a robot turns camera pixels into object positions, in thirteen chapters. Every number is measured, except the chapter 1 pixel size (a formula). English and Japanese.
 
 **Live: https://pixels-to-pose.vercel.app**
 
@@ -31,8 +31,9 @@ In chapter 2, a 27k-parameter soft-argmax head finds the cube to 0.59 mm median 
 | 10. Find the error without labels | 0 / 3 held-out drives where a label-free search found the pitch calibration within 0.3° (yaw within 0.2°: 2 of 3; real KITTI drives) |
 | 11. Where is the ground? | 0.82–0.84 of the ground points are ground for both a fixed height cut and a fitted plane (6 real KITTI LiDAR scans; the plane fit takes 69–94 ms a scan, the cut 0.40–0.67 ms) |
 | 12. Augment or randomise? | 0.15 → 0.52 mAP on randomised renders when a detector trained on one fixed look gets photometric augmentation; training on randomised renders gives 0.87 (8 detectors, one budget, one seed) |
+| 13. Which moment is this? | 2 / 5 drives that show which of two time stamps, 10.5 ms apart, is the moment in the picture: the ones where the car turns (the scan's stamp; at the picture's own stamp the edges match 0.08 and 0.10 px worse; real KITTI drives) |
 
-The numbers come from [mujoco-cube-pose-cnn](https://github.com/AungKaung1928/mujoco-cube-pose-cnn), [mujoco-clutter-detect](https://github.com/AungKaung1928/mujoco-clutter-detect) and, for chapters 8 to 10, [camera-lidar-perception](https://github.com/AungKaung1928/camera-lidar-perception) (real KITTI raw data), for chapter 11 [go2-perception-pipeline](https://github.com/AungKaung1928/go2-perception-pipeline) (real KITTI scans and a ray-cast model), plus Levine et al. 2016 (spatial softmax, [arXiv 1504.00702](https://arxiv.org/abs/1504.00702)) and Zhou et al. 2019 (CenterNet, [arXiv 1904.07850](https://arxiv.org/abs/1904.07850)). Tests keep the page, this README and the data in agreement; every file in `src/data` is a byte copy of a run file in those repos, and CI compares each one with its source at a pinned commit (`scripts/sources.mjs`).
+The numbers come from [mujoco-cube-pose-cnn](https://github.com/AungKaung1928/mujoco-cube-pose-cnn), [mujoco-clutter-detect](https://github.com/AungKaung1928/mujoco-clutter-detect) and, for chapters 8 to 10 and 13, [camera-lidar-perception](https://github.com/AungKaung1928/camera-lidar-perception) (real KITTI raw data), for chapter 11 [go2-perception-pipeline](https://github.com/AungKaung1928/go2-perception-pipeline) (real KITTI scans and a ray-cast model), plus Levine et al. 2016 (spatial softmax, [arXiv 1504.00702](https://arxiv.org/abs/1504.00702)) and Zhou et al. 2019 (CenterNet, [arXiv 1904.07850](https://arxiv.org/abs/1904.07850)). Tests keep the page, this README and the data in agreement; every file in `src/data` is a byte copy of a run file in those repos, and CI compares each one with its source at a pinned commit (`scripts/sources.mjs`).
 
 ## Run it
 

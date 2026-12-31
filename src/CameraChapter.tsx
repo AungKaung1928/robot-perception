@@ -4,6 +4,7 @@ import { Marks } from './components/Marks'
 import { Steps } from './components/Steps'
 import { DEFAULT, MEASURED_SILHOUETTE as SEEN, RESOLUTIONS } from './content/camera'
 import { methods } from './content/detect'
+import { Words } from './components/Words'
 import { useLang } from './i18n'
 
 const CUBE = 0.06 // m, cube side in the mujoco-cube-pose-cnn scene (common.py CUBE_HALF = 0.03)
@@ -82,6 +83,7 @@ export function CameraChapter() {
         <h1>{t.title}</h1>
         <p>{t.intro}</p>
       </section>
+      <Words id="camera" />
       <section className="panel" aria-label={t.title}>
         <Steps texts={t.steps} i={step} setI={setStep} />
         <div className="controls">

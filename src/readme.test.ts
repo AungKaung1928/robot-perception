@@ -24,7 +24,7 @@ describe('README headline number', () => {
 // The chapter count is typed as a word in the README opening and in the page's share description.
 describe('chapter count in words', () => {
   it('README and index.html say the number of chapters the app has', () => {
-    const word = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][CHAPTER_IDS.length]
+    const word = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen'][CHAPTER_IDS.length]
     expect(readme).toContain(`in ${word} chapters`)
     expect(page).toContain(`in ${word} chapters`)
   })

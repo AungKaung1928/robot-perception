@@ -3,6 +3,7 @@ import { BINS, DRIVE, FAR, FLIPPED, FRAMES, F_PX, HEADLINE, KINDS, NEAR, OTHER_D
 import type { Axis, Kind } from './content/fusion'
 import { FusionWhy } from './FusionWhy'
 import { CORRECTED } from './content/corrected'
+import { Words } from './components/Words'
 import { useLang } from './i18n'
 
 const W = 640
@@ -124,6 +125,7 @@ export function FusionChapter() {
         <h1>{t.title}</h1>
         <p>{t.intro}</p>
       </section>
+      <Words id="fusion" />
       <section className="panel" aria-label={t.title}>
         <div className="controls">
           <label htmlFor="fu-depth">

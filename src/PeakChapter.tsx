@@ -3,6 +3,7 @@ import { heatmap, peaks } from './lib/maxpool'
 import { CELL_CHECK as CHECK, DECODE_MS, PEAK_GRID } from './content/peaks'
 import { Replay } from './components/Replay'
 import { useAutoplay } from './lib/autoplay'
+import { Words } from './components/Words'
 import { useLang } from './i18n'
 
 const { n: N, sigma: SIGMA, thr: THR } = PEAK_GRID
@@ -66,6 +67,7 @@ export function PeakChapter() {
         <h1>{t.title}</h1>
         <p>{t.intro}</p>
       </section>
+      <Words id="peaks" />
       <section className="panel" aria-label={t.title}>
         <div className="controls">
           <label htmlFor="peak-sep">

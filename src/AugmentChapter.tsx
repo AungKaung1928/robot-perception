@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BUDGET, CELLS, FACTS, LOOKS } from './content/augment'
 import type { Look } from './content/augment'
+import { Words } from './components/Words'
 import { useLang } from './i18n'
 
 const f2 = (v: number) => v.toFixed(2)
@@ -81,6 +82,7 @@ export function AugmentChapter() {
         <h1>{t.title}</h1>
         <p>{t.intro}</p>
       </section>
+      <Words id="augment" />
 
       <section className="panel" aria-labelledby="aug-chart-h">
         <h2 id="aug-chart-h">{t.chart}</h2>

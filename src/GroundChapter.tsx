@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { BAND_M, BAND_USED_M, CUT_Z, ITERATIONS, MOUNT_M, PITCH, SCANS, STEPS_M, crossM, range, riseM, scan } from './content/ground'
 import { CORRECTED } from './content/corrected'
+import { Words } from './components/Words'
 import { useLang } from './i18n'
 
 const W = 640
-const H = 230
-const M = { l: 48, r: 12, t: 14, b: 34 }
+const H = 256
+const M = { l: 48, r: 12, t: 26, b: 48 }
 const D_MAX = 40
 const Z_TOP = 0.4
 const Z_BOTTOM = -2.2
@@ -113,6 +114,7 @@ export function GroundChapter() {
         <h1>{t.title}</h1>
         <p>{t.intro}</p>
       </section>
+      <Words id="ground" />
       <section className="panel" aria-label={t.title}>
         <div className="controls">
           <label htmlFor="gr-dist">
@@ -138,14 +140,14 @@ export function GroundChapter() {
               </g>
             ))}
             {[0, 10, 20, 30, 40].map((m) => (
-              <text key={m} className="kp-axis" x={x(m)} y={H - M.b + 14} textAnchor="middle">
+              <text key={m} className="kp-axis" x={x(m)} y={H - M.b + 18} textAnchor="middle">
                 {m}
               </text>
             ))}
-            <text className="kp-axis" x={W - M.r} y={H - 4} textAnchor="end">
+            <text className="kp-axis" x={W - M.r} y={H - 6} textAnchor="end">
               {t.xAxis}
             </text>
-            <text className="kp-axis" x={M.l} y={10}>
+            <text className="kp-axis" x={M.l} y={16}>
               {t.yAxis}
             </text>
             <path className="gr-kept" d={`M${x(cross)} ${y(CUT_Z)} L${x(D_MAX)} ${y(ground(D_MAX))} L${x(D_MAX)} ${y(CUT_Z)} Z`} />

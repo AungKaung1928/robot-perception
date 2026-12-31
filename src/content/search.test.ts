@@ -96,8 +96,8 @@ describe('what the chapter, the card and the README print', () => {
     const [, score, drive] = src.match(/useState<Score>\('(\w+)'\)[\s\S]*?useState\('(\d+)'\)/)!
     expect(of(score as 'both', drive).first).toBe(true)
   })
-  it('17 data files (12 of the search, 5 of the motion-correction check) come from one commit of the source repo; the spin check is newer', () => {
-    const mine = Object.entries(sources).filter(([name]) => name.startsWith('search/') && name !== 'search/spin_check.json')
+  it('17 data files (12 of the search, 5 of the motion-correction check) come from one commit of the source repo; the spin and time checks are counted apart', () => {
+    const mine = Object.entries(sources).filter(([name]) => name.startsWith('search/') && !/(spin|time)_check/.test(name))
     expect(mine).toHaveLength(17)
     expect(new Set(mine.map(([, s]) => `${s.repo} ${s.commit}`)).size).toBe(1)
   })

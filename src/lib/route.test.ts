@@ -19,7 +19,8 @@ describe('neighbours', () => {
     expect(neighbours('box')).toEqual(['fusion', 'search'])
     expect(neighbours('search')).toEqual(['box', 'ground'])
     expect(neighbours('ground')).toEqual(['search', 'augment'])
-    expect(neighbours('augment')).toEqual(['ground', null])
+    expect(neighbours('augment')).toEqual(['ground', 'clock'])
+    expect(neighbours('clock')).toEqual(['augment', null])
   })
   it('walks every chapter exactly once going forward', () => {
     const seen = []
@@ -31,7 +32,7 @@ describe('neighbours', () => {
 describe('pageKey', () => {
   it('left / right walk the chapters and end on the overview', () => {
     expect([pageKey('ArrowRight', 'map'), pageKey('ArrowLeft', 'map')]).toEqual(['#/peaks', '#/keypoints'])
-    expect([pageKey('ArrowLeft', 'camera'), pageKey('ArrowRight', 'augment')]).toEqual(['#/', '#/'])
+    expect([pageKey('ArrowLeft', 'camera'), pageKey('ArrowRight', 'clock')]).toEqual(['#/', '#/'])
   })
   it('on the overview right opens chapter 1; left and H do nothing', () => {
     expect(['ArrowRight', 'ArrowLeft', 'h'].map((k) => pageKey(k, null))).toEqual(['#/camera', null, null])

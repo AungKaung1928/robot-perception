@@ -9,6 +9,7 @@ import { realGap } from '../content/real'
 import { RUNS } from '../content/search'
 import { CELLS } from '../content/augment'
 import { SCANS } from '../content/ground'
+import { DRIVES } from '../content/clock'
 import { metresPerPixel } from './camera'
 import { measured } from './iou'
 import { heatmap, peaks } from './maxpool'
@@ -67,5 +68,7 @@ export function thumb(id: ChapterId): Thumb {
       return { bars: scale(SCANS.map((s) => s.tiltDeg)), lit: [0] }
     case 'augment': // mAP on randomised renders of the eight detectors; lit: fixed look with photometric augmentation
       return { bars: scale(CELLS.map((c) => c.score.hard)), lit: [1] }
+    case 'clock': // how fast the car turns, per drive; lit: the drives that can answer
+      return { bars: scale(DRIVES.map((d) => d.yawRate)), lit: DRIVES.flatMap((d, i) => (d.turning ? [i] : [])) }
   }
 }

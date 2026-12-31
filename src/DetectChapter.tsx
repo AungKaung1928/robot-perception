@@ -4,6 +4,7 @@ import type { Stat } from './content/detect'
 import { Steps } from './components/Steps'
 import { BASELINE, SEEDS, SEED_IMAGES, SEED_MEAN, SEED_WINS, WEAKEST } from './content/seeds'
 import { DetectEasy } from './DetectEasy'
+import { Words } from './components/Words'
 import { useLang } from './i18n'
 
 const leads = SEEDS.map((r) => r.lead)
@@ -23,10 +24,12 @@ const S = {
 }
 // Strip plot of the seed medians against the baseline: millimetres along x.
 const SW = 640
-const SH = 84
+const SH = 100
 const S_LO = 0.45
 const S_HI = 0.8
-const sx = (mm: number) => 16 + ((mm - S_LO) / (S_HI - S_LO)) * (SW - 32)
+// A dot whose nearest dots on both sides are closer than its number is wide carries that number one row higher.
+const crowded = (mm: number) => SEEDS.some((r) => r.median < mm && mm - r.median < 0.012) && SEEDS.some((r) => r.median > mm && r.median - mm < 0.012)
+const sx = (mm: number) => 24 + ((mm - S_LO) / (S_HI - S_LO)) * (SW - 48)
 
 const T = {
   en: {
@@ -108,6 +111,7 @@ export function DetectChapter() {
         <h1>{t.title}</h1>
         <p>{t.intro}</p>
       </section>
+      <Words id="detect" />
       <section className="panel" aria-label={t.title}>
         <Steps texts={t.steps} i={step} setI={setStep} />
         <div className="controls">
@@ -168,21 +172,21 @@ export function DetectChapter() {
           <svg className="fu-plot" viewBox={`0 0 ${SW} ${SH}`} role="img" aria-label={t.seedsPlot}>
             <line className="fu-grid" x1={sx(S_LO)} x2={sx(S_HI)} y1={50} y2={50} />
             {[0.5, 0.6, 0.7, 0.8].map((mm) => (
-              <text key={mm} className="kp-axis" x={sx(mm)} y={68} textAnchor="middle">
+              <text key={mm} className="kp-axis" x={sx(mm)} y={70} textAnchor="middle">
                 {mm.toFixed(1)}
               </text>
             ))}
-            <text className="kp-axis" x={sx(S_HI)} y={81} textAnchor="end">
+            <text className="kp-axis" x={sx(S_HI)} y={94} textAnchor="end">
               {t.seedsAxis}
             </text>
             <line className="gr-cut" x1={sx(BASELINE.median)} x2={sx(BASELINE.median)} y1={14} y2={56} />
-            <text className="kp-axis" x={sx(BASELINE.median) + 6} y={22}>
+            <text className="kp-axis" x={sx(BASELINE.median) - 6} y={20} textAnchor="end">
               OpenCV
             </text>
             {SEEDS.map((r) => (
               <g key={r.seed}>
                 <circle className="sr-dot" cx={sx(r.median)} cy={50} r={5} />
-                <text className="kp-axis sr-name" x={sx(r.median)} y={38} textAnchor="middle">
+                <text className="kp-axis sr-name" x={sx(r.median)} y={crowded(r.median) ? 20 : 38} textAnchor="middle">
                   {r.seed}
                 </text>
               </g>

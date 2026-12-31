@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { rows, source } from './content/int8'
 import { PROFILE, ofFp32, prof, profile } from './content/profile'
 import { Int8Calib } from './Int8Calib'
+import { Words } from './components/Words'
 import { useLang } from './i18n'
 
 const share = (v: number) => Math.round(v * 100)
@@ -76,6 +77,7 @@ export function Int8Chapter() {
       <h1>{t.title}</h1>
       <p>{t.intro}</p>
     </section>
+    <Words id="int8" />
 
     <section className="panel" aria-labelledby="chart-h">
       <h2 id="chart-h">{t.chart}</h2>

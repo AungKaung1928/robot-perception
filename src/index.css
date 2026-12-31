@@ -1055,7 +1055,7 @@ td.num {
    It sits at the right end of the value row (second row of the label: one body line, 1.55rem, plus the 6px gap),
    because a long label text fills the whole first row. Empty alt text after the slash keeps it out of the
    slider's accessible name. */
-.chapter:not([data-touched]) .intro + .panel .controls > label:first-child::after {
+.chapter:not([data-touched]) .intro + .words + .panel .controls > label:first-child::after {
   content: '\2190  drag  \2192' / '';
   position: absolute;
   top: calc(1.55rem + 6px);
@@ -1067,12 +1067,12 @@ td.num {
   font: var(--step--1) var(--font-mono);
   letter-spacing: 0.08em;
 }
-:lang(ja) .chapter:not([data-touched]) .intro + .panel .controls > label:first-child::after {
+:lang(ja) .chapter:not([data-touched]) .intro + .words + .panel .controls > label:first-child::after {
   content: '\2190  ドラッグ  \2192' / '';
 }
 /* Narrow screens: a long label wraps under the top-right corner, so the hint sits just above the label instead. */
 @media (max-width: 600px) {
-  .chapter:not([data-touched]) .intro + .panel .controls > label:first-child::after {
+  .chapter:not([data-touched]) .intro + .words + .panel .controls > label:first-child::after {
     top: auto;
     bottom: 100%;
     margin-bottom: 4px;
@@ -1132,9 +1132,31 @@ td.num {
 .bx-dot.out {
   fill: none;
 }
-/* Row names stay on one line; on a phone the table scrolls sideways inside its own box instead. */
+/* Row names stay on one line; on a phone long ones wrap, so the first numbers are on screen without scrolling. */
 .fu-table th[scope='row'] {
   white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .fu-table th[scope='row']:not(.num) {
+    min-width: 6.5em;
+    max-width: 9.5em;
+    white-space: normal;
+  }
+  .table-scroll td:first-child,
+  .table-scroll th.num {
+    white-space: nowrap;
+  }
+  .table-scroll thead th.num {
+    white-space: normal;
+  }
+  /* A plot is drawn 640 units wide and shown at half that: whole on screen, its letters twice the size. */
+  .fu-plot,
+  .kp-plot {
+    min-width: 0;
+  }
+  .kp-axis {
+    font-size: 20px;
+  }
 }
 /* Chapter 10 plane: KITTI's calibration at the crossing of the two centre lines, the open drive's subset optima as
    ink dots, the other drives' means as rings. */
@@ -1174,4 +1196,43 @@ td.num {
 /* Japanese breaks between any two characters: keep the label column from collapsing on a phone. */
 #sr-deskew td:not(.num) {
   min-width: 7.5em;
+}
+
+/* Terms in plain words: one line until opened, set like the edge print of the frames. */
+.words {
+  margin-top: -16px;
+  border-block: 1px solid var(--hairline-strong);
+}
+.words summary {
+  padding-block: 10px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.words dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 14px 32px;
+  margin: 4px 0 18px;
+}
+.words dt {
+  font-weight: 600;
+}
+.words dd {
+  margin: 2px 0 0;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+/* Chapter 13: the scan against the next picture, in ink beside the teal curve of its own picture. */
+.ck-next {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  opacity: 0.7;
+}
+@media (max-width: 600px) {
+  #ck-table td.num {
+    min-width: 4.6em;
+    white-space: normal;
+  }
 }

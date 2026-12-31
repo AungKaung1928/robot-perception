@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { BOX_DRIVE, COUNTS, OBJECTS, SKETCH_KINDS, SPLIT_M, TABLE_ROWS, boxRow, boxSizes, boxWidthPx, isRot, pct, rangeOf, shiftPx, shiftShare } from './content/box'
 import type { BoxRow, ObjectId, SketchKind } from './content/box'
 import { F_PX } from './content/fusion'
+import { Words } from './components/Words'
 import { useLang } from './i18n'
 
 const W = 640
@@ -129,6 +130,7 @@ export function BoxChapter() {
         <h1>{t.title}</h1>
         <p>{t.intro}</p>
       </section>
+      <Words id="box" />
       <section className="panel" aria-label={t.title}>
         <div className="controls">
           <label htmlFor="bx-depth">

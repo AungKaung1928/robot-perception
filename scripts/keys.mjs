@@ -9,8 +9,11 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const PORT = 4182
-const DEBUG = 9229
+// No argument: everything. `tabs` = the Tab walk through every chapter, `rest` = all other checks; the two use their own
+// ports, so they can run side by side.
+const PART = process.argv[2]
+const PORT = PART === 'tabs' ? 4183 : 4182
+const DEBUG = PART === 'tabs' ? 9230 : 9229
 const BASE = `http://localhost:${PORT}/`
 // No Windows Chrome here (verify.mjs accepts one): its debug port is not reachable from WSL.
 const CHROME = [process.env.CHROME, 'google-chrome', 'chromium', 'chromium-browser']
@@ -56,7 +59,7 @@ const report = (name, bad) => {
   console.log(`${bad.length ? 'FAIL' : 'ok  '} ${name}${bad.length ? '\n     ' + bad.join('\n     ') : ''}`)
 }
 
-try {
+checksOf: try {
   await until('preview server', async () => (await fetch(BASE)).ok)
   const target = await until('Chrome debug port', async () => {
     const list = await (await fetch(`http://127.0.0.1:${DEBUG}/json/list`)).json()
@@ -107,6 +110,31 @@ try {
   }
   await send('Page.enable')
   await send('Runtime.enable')
+
+  // Every Tab stop on every chapter page shows focus: a CSS outline, or the stroke the pipeline nodes draw instead.
+  // Tab until focus leaves the page (back to body), so every stop is visited; fail if that takes more than 80 presses.
+  if (PART !== 'rest') for (const id of ['camera', 'detect', 'keypoints', 'map', 'peaks', 'real', 'int8', 'fusion', 'box', 'search', 'ground', 'augment', 'clock']) {
+    await open(`#/${id}`)
+    const hidden = new Set()
+    let stops = 0
+    let wrapped = false
+    for (let k = 0; k < 80 && !wrapped; k++) {
+      await press('Tab')
+      const f = await js(`(() => { const a = document.activeElement; if (!a || a === document.body) return 'body'
+        const node = a.closest('.pipe-node'); const s = getComputedStyle(a)
+        const ok = node ? getComputedStyle(node.querySelector('rect')).strokeWidth === '3px' : s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2
+        return (ok ? 'ok ' : 'NO ') + (a.id || a.tagName + '.' + (a.className?.baseVal ?? a.className) + ':' + (a.textContent ?? '').trim().slice(0, 20)) })()`)
+      if (f === 'body') wrapped = stops > 0
+      else stops++
+      if (f.startsWith('NO')) hidden.add(f.slice(3))
+    }
+    report(`every Tab stop on #/${id} shows focus (${stops} stops)`, [
+      ...(wrapped ? [] : [`focus never left the page after ${stops} stops`]),
+      ...(hidden.size ? [`no visible focus: ${[...hidden].join(', ')}`] : []),
+    ])
+  }
+
+  if (PART === 'tabs') break checksOf
 
   // Arrow keys move between chapters; left from chapter 1 is the overview.
   await open('#/map')
@@ -198,15 +226,15 @@ try {
   report('drag hint shown on open, gone after the first slider move', shown.includes('drag') && gone === 'none' ? [] : [`before: ${shown}, after: ${gone}`])
 
   // Play opens the next chapter after one beat (2.4 s), lights its node, and stops on the last chapter.
-  await open('#/ground')
+  await open('#/augment')
   await js(`document.getElementById('pipe-play').click()`)
   await sleep(2800)
   const played = await js(`location.hash + ' ' + document.querySelector('.pipe-node[aria-current="step"]')?.id`)
   await sleep(2800)
   const stopped = await js(`location.hash + ' ' + document.getElementById('pipe-play').getAttribute('aria-pressed')`)
-  report('Play: #/ground → #/augment, lights the image node, stops on the last chapter', [
-    ...(played === '#/augment node-image' ? [] : [`after one beat: ${played}, expected #/augment node-image`]),
-    ...(stopped === '#/augment false' ? [] : [`after two beats: ${stopped}, expected #/augment false`]),
+  report('Play: #/augment → #/clock, lights the camera node, stops on the last chapter', [
+    ...(played === '#/clock node-camera' ? [] : [`after one beat: ${played}, expected #/clock node-camera`]),
+    ...(stopped === '#/clock false' ? [] : [`after two beats: ${stopped}, expected #/clock false`]),
   ])
 
   // Steps: Next three times on chapter 1 reaches step 4, lights the measured-results line, and disables Next.
@@ -217,29 +245,6 @@ try {
     `[document.querySelector('.steps-count').textContent, document.querySelectorAll('[data-lit]').length, document.querySelector('[data-lit]')?.textContent.includes('0.76 mm'), document.getElementById('step-next').disabled].join(' | ')`,
   )
   report('Steps: Next ×3 on #/camera → step 4 / 4, results line lit, Next disabled', stepped === 'Step 4 / 4 | 1 | true | true' ? [] : [`got ${stepped}`])
-
-  // Every Tab stop on every chapter page shows focus: a CSS outline, or the stroke the pipeline nodes draw instead.
-  // Tab until focus leaves the page (back to body), so every stop is visited; fail if that takes more than 80 presses.
-  for (const id of ['camera', 'detect', 'keypoints', 'map', 'peaks', 'real', 'int8', 'fusion', 'box', 'search', 'ground', 'augment']) {
-    await open(`#/${id}`)
-    const hidden = new Set()
-    let stops = 0
-    let wrapped = false
-    for (let k = 0; k < 80 && !wrapped; k++) {
-      await press('Tab')
-      const f = await js(`(() => { const a = document.activeElement; if (!a || a === document.body) return 'body'
-        const node = a.closest('.pipe-node'); const s = getComputedStyle(a)
-        const ok = node ? getComputedStyle(node.querySelector('rect')).strokeWidth === '3px' : s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2
-        return (ok ? 'ok ' : 'NO ') + (a.id || a.tagName + '.' + (a.className?.baseVal ?? a.className) + ':' + (a.textContent ?? '').trim().slice(0, 20)) })()`)
-      if (f === 'body') wrapped = stops > 0
-      else stops++
-      if (f.startsWith('NO')) hidden.add(f.slice(3))
-    }
-    report(`every Tab stop on #/${id} shows focus (${stops} stops)`, [
-      ...(wrapped ? [] : [`focus never left the page after ${stops} stops`]),
-      ...(hidden.size ? [`no visible focus: ${[...hidden].join(', ')}`] : []),
-    ])
-  }
 
   // Int8 bars grow to their latency on open (CSS animation); under reduced motion they are drawn at full width at once.
   const anim = `[...document.querySelectorAll('.bar')].map((b) => b.getAnimations().map((a) => a.animationName).join('+')).join(',')`
@@ -335,6 +340,29 @@ try {
     ...(onHard === '0.1465 0.5214 0.1808 0.5065 0.8735 0.8742 0.8893 0.8857' ? [] : [`randomised renders: ${onHard}`]),
     ...(onEasy === '0.9013 0.8945 0.9093 0.9060 0.8683 0.8643 0.8844 0.8806' ? [] : [`fixed-look renders: ${onEasy}`]),
   ])
+
+  // Chapter 13: a drive button changes the curve and the readout; arrow right on the time slider moves the points on and stays in the chapter.
+  await open('#/clock')
+  const curve = () => js(`document.querySelector('#ck-plot .fu-curve').getAttribute('d')`)
+  const [c0, d0] = [await curve(), await dds()]
+  await js(`document.getElementById('ck-tau').focus()`)
+  await press('ArrowRight')
+  const d1 = await dds()
+  const stay = await js(`location.hash + ' ' + document.getElementById('ck-tau').value`)
+  await click('ck-drive-0002')
+  const c1 = await curve()
+  report('Clock: arrow right moves the points on by 5 ms, a drive button changes the curve', [
+    ...(d0 === '+0.09 px | 4 cm | 0.1° | 1.4 px' ? [] : [`on open: ${d0}`]),
+    ...(d1 === '+0.18 px | 6 cm | 0.2° | 2.0 px' && stay === '#/clock 15' ? [] : [`after arrow right: ${d1} at ${stay}`]),
+    ...(c1 !== c0 ? [] : ['drive 0002 draws the same curve']),
+  ])
+
+  // Words of a chapter: closed on open; a click shows one meaning per term.
+  const words = () => js(`(() => { const w = document.getElementById('words'); return [w.open, w.querySelectorAll('dt').length, w.querySelectorAll('dd').length, Number(w.querySelector('dd').checkVisibility())].join(' ') })()`)
+  const shut = await words()
+  await click('words-open')
+  const wide = await words()
+  report('Words: closed on open, a click shows one meaning per term', shut === 'false 7 7 0' && wide === 'true 7 7 1' ? [] : [`before: ${shut}, after: ${wide}`])
 
   // Chapter 6, where the detections land: the image and model buttons swap the count table and its readout.
   await open('#/real')

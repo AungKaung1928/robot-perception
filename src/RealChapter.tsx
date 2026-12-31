@@ -6,6 +6,7 @@ import { useAutoplay } from './lib/autoplay'
 import { THRESHOLDS } from './lib/iou'
 import { RealCalls } from './RealCalls'
 import { RealDetail } from './RealDetail'
+import { Words } from './components/Words'
 import { useLang } from './i18n'
 
 const T = {
@@ -110,6 +111,7 @@ export function RealChapter() {
         <h1>{t.title}</h1>
         <p>{t.intro}</p>
       </section>
+      <Words id="real" />
       <section className="panel" aria-labelledby="real-h">
         <div className="controls">
           <label htmlFor="real-thr">

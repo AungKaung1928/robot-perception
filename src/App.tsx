@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { BoxChapter } from './BoxChapter'
 import { CameraChapter } from './CameraChapter'
+import { ClockChapter } from './ClockChapter'
 import { DetectChapter } from './DetectChapter'
 import { FusionChapter } from './FusionChapter'
 import { AugmentChapter } from './AugmentChapter'
@@ -37,6 +38,7 @@ const T = {
       search: 'Find the error without labels',
       ground: 'Where is the ground?',
       augment: 'Augment or randomise?',
+      clock: 'Which moment is this?',
     },
   },
   ja: {
@@ -55,6 +57,7 @@ const T = {
       search: 'ラベルなしで誤差を探す',
       ground: '地面はどこか',
       augment: 'データ拡張か、ランダム化か',
+      clock: 'それはいつの瞬間か',
     },
   },
 }
@@ -73,6 +76,7 @@ const CHAPTERS: Record<ChapterId, () => React.JSX.Element> = {
   search: SearchChapter,
   ground: GroundChapter,
   augment: AugmentChapter,
+  clock: ClockChapter,
 }
 
 export default function App() {

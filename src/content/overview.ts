@@ -9,6 +9,7 @@ import { CARD, boxRow, pct } from './box'
 import { CARD as SEARCH } from './search'
 import { CARD as AUGMENT } from './augment'
 import { CARD as GROUND } from './ground'
+import { CARD as CLOCK } from './clock'
 import { metresPerPixel } from '../lib/camera'
 import { measured } from '../lib/iou'
 import type { ChapterId } from '../lib/route'
@@ -32,4 +33,5 @@ export const VALUE: Record<ChapterId, string> = {
   search: `${SEARCH.pitch} / ${SEARCH.n}`,
   ground: `${GROUND[0]}–${GROUND[1]}`,
   augment: `${AUGMENT[0]} → ${AUGMENT[1]}`,
+  clock: CLOCK,
 }
