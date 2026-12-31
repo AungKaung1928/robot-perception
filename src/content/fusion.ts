@@ -68,6 +68,12 @@ const mean = repair2.mean_over_deciding_drives
 export const OTHER_DRIVES = Object.values(repair2.drives).filter((d) => d.decides).length
 /** Share of frames (%) in which today's check sees a 1 degree error, mean of the other moving drives. */
 export const otherSeen = (d: Dir) => pct(mean[d].today)
+/** Share of single frames (%), mean of the same drives, in which at least one of the six 1 degree errors scores no worse than the true calibration. */
+export const wrongAsGood = pct(
+  Object.values(repair2.drives)
+    .filter((d) => d.decides)
+    .reduce((a, d) => a + d.today.false_alarm_at_0, 0) / OTHER_DRIVES,
+)
 // The drive whose blind pitch direction is the opposite one.
 export const FLIPPED = '2011_09_26_drive_0013_sync'
 export const flipped = { plus: pct(repair2.drives[FLIPPED].today.flagged['pitch +1']), minus: pct(repair2.drives[FLIPPED].today.flagged['pitch -1']) }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import src from '../FusionChapter.tsx?raw'
 import { rotationShiftPx, translationShiftPx } from '../lib/reproject'
-import { AXES, BINS, DRIVE, FAR, FLIPPED, FRAMES, F_PX, HEADLINE, NEAR, OTHER_DRIVES, binOf, flipped, headline, otherSeen, predicted, repairs, rowOf, rows, sizesOf, third } from './fusion'
+import { AXES, BINS, DRIVE, FAR, FLIPPED, FRAMES, F_PX, HEADLINE, NEAR, OTHER_DRIVES, wrongAsGood, binOf, flipped, headline, otherSeen, predicted, repairs, rowOf, rows, sizesOf, third } from './fusion'
 
 describe('reprojection formulas', () => {
   it('rotation: f * tan(angle), the same at every depth, same for either sign', () => {
@@ -85,6 +85,7 @@ describe('the limit paragraph (camera-lidar-perception runs/pitch_decide.json, r
   })
   it('other drives as printed: 3 moving drives, yaw 80 / 90 %, pitch 84 / 47 %, drive 0013 blind the other way (53 against 93 %)', () => {
     expect(OTHER_DRIVES).toBe(3)
+    expect(wrongAsGood).toBe(89) // source README: "false alarm at 0 deg", today's rule
     expect((['yaw +1', 'yaw -1', 'pitch +1', 'pitch -1'] as const).map(otherSeen)).toEqual([80, 90, 84, 47])
     expect([FLIPPED.split('_')[4], flipped.plus, flipped.minus]).toEqual(['0013', 53, 93])
     // "weaker": every direction is seen less often than on the chapter's own drive
