@@ -22,6 +22,10 @@ export const WORDS = {
     en: ['Calibration images', 'a few images run through the network to see how large its internal values get. Nothing is trained on them.'],
     ja: ['キャリブレーション画像', '内部の値の大きさを調べるためにネットワークに通す少数の画像。これで学習はしません。'],
   },
+  classical: {
+    en: ['Classical pipeline', 'hand-written image rules (colour thresholds, outlines, shapes) without a trained network.'],
+    ja: ['古典的パイプライン', '学習したネットワークを使わず、人が書いた画像処理のルール (色のしきい値、輪郭、形) だけで動く手順。'],
+  },
   cnn: {
     en: ['CNN', 'convolutional neural network: small filters slide over the image, and training on examples sets their values.'],
     ja: ['CNN', '畳み込みニューラルネットワーク。小さなフィルタを画像の上で動かし、その値は例を使った学習で決まります。'],
@@ -58,6 +62,10 @@ export const WORDS = {
     en: ['Field of view', 'the angle the camera sees, here from the top edge of the image to the bottom edge.'],
     ja: ['画角', 'カメラに写る範囲の角度。ここでは画像の上端から下端まで。'],
   },
+  head: {
+    en: ['Head', 'the last part of a network, which turns what the earlier layers found into the answer. A flatten head puts all values into one long list and multiplies them by learned weights; a soft-argmax head reads positions (chapter 3).'],
+    ja: ['ヘッド', 'ネットワークの最後の部分。前の層が見つけたものを答えに変えます。flatten ヘッドはすべての値を 1 列に並べて学習した重みを掛け、soft-argmax ヘッドは位置を読み取ります (第 3 章)。'],
+  },
   heatmap: {
     en: ['Heatmap', 'a coarse grid laid over the image with one score per cell: how likely an object’s centre is there.'],
     ja: ['ヒートマップ', '画像に重ねた粗い格子。セルごとに、物体の中心がそこにある見込みをスコアで表します。'],
@@ -65,6 +73,10 @@ export const WORDS = {
   heldout: {
     en: ['Held-out drive', 'a recording that was not looked at while the method was built. Only such data shows whether the method works on something new.'],
     ja: ['未使用のドライブ', '手法を作る間は見なかった走行データ。新しい場面でも使えるかどうかは、こうしたデータでしか分かりません。'],
+  },
+  hue: {
+    en: ['Hue, saturation', 'hue is which colour it is (red, green, blue); saturation is how strong the colour is. A grey table has almost no saturation.'],
+    ja: ['色相、彩度', '色相は色の種類 (赤、緑、青など)、彩度は色の鮮やかさ。灰色のテーブルは彩度がほとんどありません。'],
   },
   int8: {
     en: ['fp32, INT8', 'two ways to store a number: a 32-bit decimal, or a whole number with only 256 possible values. INT8 is smaller and faster, but it rounds.'],
@@ -81,6 +93,10 @@ export const WORDS = {
   lidar: {
     en: ['LiDAR', 'a sensor that sends out laser pulses and times the echo. Each echo gives one point with its distance and direction.'],
     ja: ['LiDAR', 'レーザーを出し、反射が戻るまでの時間を測るセンサー。反射ごとに、距離と方向を持つ点が 1 つ得られます。'],
+  },
+  logits: {
+    en: ['Logits, activations', 'activations are the values that flow between the layers of a network. Logits are the ones just before the softmax.'],
+    ja: ['ロジット、活性値', '活性値はネットワークの層の間を流れる値。ロジットは softmax に入る直前の値です。'],
   },
   map: {
     en: ['mAP', 'the mean of AP over all classes. With @[.5:.95] it is also the mean over ten IoU thresholds, so loose boxes cost points.'],
@@ -146,6 +162,10 @@ export const WORDS = {
     en: ['Training seed', 'the number that starts the random choices of a training run. Another seed gives a slightly different network.'],
     ja: ['学習シード', '学習中のランダムな選択の出発点になる数。シードを変えると、少し違うネットワークになります。'],
   },
+  scalar: {
+    en: ['Fitted scalar', 'one number, found from the training images, by which every answer is multiplied to remove a steady error.'],
+    ja: ['フィットしたスカラー', '学習画像から求めた 1 つの数。すべての答えにこれを掛けて、いつも同じ向きに出る誤差を消します。'],
+  },
   softmax: {
     en: ['Softmax', 'turns a list of numbers into shares that add up to 1; the larger the number, the larger its share.'],
     ja: ['Softmax', '数の列を、合計が 1 になる割合に変えます。大きい数ほど割合も大きくなります。'],
@@ -166,6 +186,10 @@ export const WORDS = {
     en: ['Thread', 'one worker of the CPU. More threads share the work, but the rest of the robot’s software needs them too.'],
     ja: ['スレッド', 'CPU の作業の単位。増やすと計算を分担できますが、ロボットの他のソフトウェアも同じ CPU を使います。'],
   },
+  validation: {
+    en: ['Validation images', 'images kept out of training and used only to measure the error.'],
+    ja: ['検証画像', '学習には使わず、誤差を測るためだけに取っておく画像。'],
+  },
   interval: {
     en: ['95 % interval', 'the range the result stays in for 95 % of repeats with redrawn data. If it does not contain zero, chance alone is an unlikely reason.'],
     ja: ['95 % 区間', 'データを引き直して計算を繰り返したとき、結果の 95 % が入る範囲。0 を含まなければ、偶然だけでは説明しにくい差です。'],
@@ -175,10 +199,10 @@ export const WORDS = {
 export type WordId = keyof typeof WORDS
 
 export const WORDS_OF: Record<ChapterId, readonly WordId[]> = {
-  camera: ['pinhole', 'fov', 'opencv', 'cnn', 'median'],
-  detect: ['opencv', 'cnn', 'median', 'radial', 'onnx', 'seed', 'interval'],
-  keypoints: ['featureMap', 'argmax', 'softmax', 'softargmax', 'int8', 'radial', 'calibImages'],
-  map: ['box', 'iou', 'recall', 'ap', 'map'],
+  camera: ['pinhole', 'fov', 'opencv', 'scalar', 'cnn', 'median', 'validation'],
+  detect: ['opencv', 'hue', 'scalar', 'cnn', 'head', 'median', 'radial', 'onnx', 'thread', 'validation', 'seed', 'interval'],
+  keypoints: ['featureMap', 'argmax', 'softmax', 'softargmax', 'head', 'median', 'int8', 'logits', 'radial', 'calibImages'],
+  map: ['box', 'classical', 'iou', 'recall', 'ap', 'map', 'validation'],
   peaks: ['heatmap', 'maxpool', 'confidence', 'nms', 'int8'],
   real: ['render', 'randomisation', 'confidence', 'iou', 'ap', 'map', 'augmentation', 'interval'],
   int8: ['int8', 'calibImages', 'pruning', 'fineTune', 'thread', 'map'],

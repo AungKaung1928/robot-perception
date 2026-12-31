@@ -36,12 +36,12 @@ const T = {
     eyebrow: 'Detection and pose',
     title: 'Classical or learned?',
     intro:
-      'Find a cube on a table and report where it is. The cube changes colour, the light and the table shade change. Set the accuracy your robot needs and see which method is the cheapest one that delivers it.',
+      'Find a cube on a table and report where it is. The cube changes colour, the light and the table shade change. Set the accuracy your robot needs and see which method is the fastest one that delivers it.',
     tol: 'Allowed position error',
     stat: 'Judged on',
     median: 'median',
     p95: '95th percentile',
-    pick: 'Cheapest method that passes:',
+    pick: 'Fastest method that passes:',
     none: 'None. No method in this table is that accurate.',
     cols: ['Method', 'Finds the cube', 'Error, median', 'Error, p95', 'Time per image', 'Passes'],
     yes: 'yes',
@@ -58,7 +58,7 @@ const T = {
     seedsSource: 'mujoco-cube-pose-cnn runs/seed_spread.json and docs/SEEDS_PLAN.md (the rule)',
     steps: [
       'Set the position error your robot can accept.',
-      'The cheapest method that meets it, by time per image.',
+      'The fastest method that meets it, by time per image.',
       'Every method on the same 2000 images: how often it finds the cube, its error, its time.',
       'The caveat: a method can look accurate and still miss the cube.',
     ],
