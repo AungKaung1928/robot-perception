@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest'
 import table from '../data/table_position.json'
 import raw from '../data/walkthrough.json'
 import { peaks } from './maxpool'
-import { FLOATS, HOLD_MS, LAST, MOVE_MS, STEPS, TOTAL_MS, TOWER, WAVES, layout, matrix, msAt, onPicture, onTable, positionAt, robotCamera, toScreen, viewAt, views } from './pixelFall'
-import type { Shot } from './pixelFall'
+import { HOLD_MS, LAST, MOVE_MS, STEPS, TOTAL_MS, comparisonAt, fallAt, msAt, onPicture, onTable, positionAt, robotCamera, towerHeight } from './pixelFall'
 
 const cam = robotCamera(raw.camera, raw.size)
 const Z = raw.plane_z_mm / 1000
@@ -52,77 +51,51 @@ describe('geometry against the recorded run', () => {
   })
 })
 
-describe('tiles', () => {
-  const n = raw.size
-  const rgb = new Uint8Array(n * n * 4).fill(200)
-  const f = raw.scenes[0].plain
-  const shot: Shot = { rgb, scores: bytes(f.scores), peaks: f.found.map((d) => d.cell as [number, number]) }
-  const pal = { score: [0, 1, 1], peak: [1, 0, 0] } as const
-  const at = (kind: Parameters<typeof layout>[0]) => layout(kind, cam, shot, raw.stride, Z, pal).tiles
-  const read = (t: Float32Array, u: number, v: number) => t.subarray((v * n + u) * FLOATS, (v * n + u + 1) * FLOATS)
-
-  it('one tile per pixel, and a pixel’s path from picture to table is its own ray', () => {
-    const [a, b] = [at('picture'), at('table')]
-    expect(a.length / FLOATS).toBe(36864)
-    for (const [u, v] of [[0, 0], [191, 191], [64, 60], [100, 150]]) {
-      const [p, q] = [read(a, u, v), read(b, u, v)]
-      const d1 = [0, 1, 2].map((k) => p[k] - cam.pos[k])
-      const d2 = [0, 1, 2].map((k) => q[k] - cam.pos[k])
-      const cos = (d1[0] * d2[0] + d1[1] * d2[1] + d1[2] * d2[2]) / Math.hypot(...d1) / Math.hypot(...d2)
-      expect(cos).toBeGreaterThan(1 - 1e-6)
+describe('motion between steps', () => {
+  it('shows both paints for scores, peaks and boxes, then follows just the selected picture', () => {
+    expect(STEPS.map((_, i) => comparisonAt(i))).toEqual([0, 0, 1, 1, 1, 0, 0, 0])
+    for (const p of [1.7, 4.3]) {
+      expect(comparisonAt(p)).toBeGreaterThan(0)
+      expect(comparisonAt(p)).toBeLessThan(1)
     }
   })
-  it('tower height is the score; after the cut only the peak cells stand', () => {
-    const [s, p] = [at('scores'), at('peaks')]
-    const [cx, cy] = f.found[0].cell
-    const [u, v] = [cx * 4 + 1, cy * 4 + 2]
-    expect(read(s, u, v)[5]).toBeCloseTo((shot.scores[cy * 48 + cx] / 255) * TOWER, 6)
-    let standing = 0
-    for (let i = 5; i < p.length; i += FLOATS) if (p[i] > 0) standing++
-    expect(standing).toBe(f.found.length * 16)
+  it('shows each score at full height, then keeps exactly the decoded peaks until boxes appear', () => {
+    const grid = raw.size / raw.stride
+    for (const { shot } of SHOTS) {
+      const kept = new Set(shot.found.map(({ cell: [x, y] }) => y * grid + x))
+      const scores = bytes(shot.scores)
+      const heights = (step: number) => Array.from(scores, (v, i) =>
+        towerHeight(v / 255, kept.has(i), step, (i % grid) / grid, Math.floor(i / grid) / grid))
+      expect(heights(2)).toEqual(Array.from(scores, (v) => v / 255))
+      expect(heights(3)).toEqual(Array.from(scores, (v, i) => kept.has(i) ? v / 255 : 0))
+      expect(heights(4).every((v) => v === 0)).toBe(true)
+    }
   })
-})
-
-describe('viewer', () => {
-  const all = views(cam)
-  it('starts at the robot camera’s lens: the picture is centred, upright and undistorted', () => {
-    const m = matrix(viewAt(all, 0), 1)
-    const [x, y] = toScreen(m, onPicture(cam, 96, 96), 600, 600)
-    expect(x).toBeCloseTo(300, 2)
-    expect(y).toBeCloseTo(300, 2)
-    const [l, t] = toScreen(m, onPicture(cam, 0, 0), 600, 600)
-    const [r, b] = toScreen(m, onPicture(cam, 192, 192), 600, 600)
-    expect(l).toBeCloseTo(21, 0)
-    expect(t).toBeCloseTo(21, 0)
-    expect(r).toBeCloseTo(579, 0)
-    expect(b).toBeCloseTo(579, 0)
+  it('projects each image row along camera rays at a constant depth across the row', () => {
+    for (const v of [0, 60, 150, raw.size]) {
+      const left = onTable(cam, 0, v, Z)
+      for (const u of [0, 64, raw.size]) {
+        const p = onPicture(cam, u, v)
+        const q = onTable(cam, u, v, Z)
+        expect(q[1]).toBeCloseTo(left[1], 9)
+        const scale = (Z - cam.pos[2]) / (p[2] - cam.pos[2])
+        for (const i of [0, 1]) expect(q[i]).toBeCloseTo(cam.pos[i] + (p[i] - cam.pos[i]) * scale, 9)
+      }
+    }
   })
-  it('ends above the table: right is right, away from the camera is up, both to the same scale', () => {
-    const m = matrix(viewAt(all, LAST), 1)
-    const o = toScreen(m, [0, 0, Z], 600, 600)
-    const px = toScreen(m, [0.1, 0, Z], 600, 600)
-    const py = toScreen(m, [0, 0.1, Z], 600, 600)
-    expect(px[0] - o[0]).toBeGreaterThan(100)
-    expect(o[1] - py[1]).toBeCloseTo(px[0] - o[0], 0)
-  })
-  it('every true and predicted position is inside the last view, on a square and on a wide figure', () => {
-    for (const [w, h] of [[340, 340], [640, 560]]) {
-      const m = matrix(viewAt(all, LAST), w / h)
-      for (const { s, shot } of SHOTS)
-        for (const xy of [...s.objects.map((o) => o.xy_mm), ...shot.found.filter((d) => d.object >= 0).map((d) => d.xy_mm)]) {
-          const [x, y] = toScreen(m, [xy[0] / 1000, xy[1] / 1000, Z], w, h)
-          expect(x).toBeGreaterThan(10)
-          expect(x).toBeLessThan(w - 10)
-          expect(y).toBeGreaterThan(10)
-          expect(y).toBeLessThan(h - 10)
-        }
+  it('drops the bottom row first and lands the entire picture by the fall step', () => {
+    expect(fallAt(5.3, 1)).toBeGreaterThan(0)
+    expect(fallAt(5.3, 0)).toBe(0)
+    for (const row of [0, 0.5, 1]) {
+      expect(fallAt(5, row)).toBe(0)
+      expect(fallAt(6, row)).toBe(1)
     }
   })
 })
 
 describe('timing', () => {
   it('one rest and one move per step but the last; the first move starts within 1.2 s', () => {
-    expect([HOLD_MS.length, MOVE_MS.length, WAVES.length]).toEqual([LAST, LAST, LAST])
+    expect([HOLD_MS.length, MOVE_MS.length]).toEqual([LAST, LAST])
     expect(HOLD_MS[0]).toBeLessThanOrEqual(1200)
     expect(positionAt(TOTAL_MS)).toBe(LAST)
   })

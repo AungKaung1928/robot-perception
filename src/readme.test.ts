@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import readme from '../README.md?raw'
 import page from '../index.html?raw'
@@ -52,12 +53,16 @@ describe('README chapter table = overview cards', () => {
 })
 
 describe('README Pixel Fall paragraph = the figure and its data', () => {
+  it('links to the recorded animation', () => {
+    const gif = 'docs/media/pixel-fall.gif'
+    expect(readme).toContain(`src="${gif}"`)
+    expect(existsSync(gif)).toBe(true)
+  })
   it('quotes the opening picture and the 2,000-picture run', () => {
     const d = raw as Walkthrough
     const [a, b] = (['plain', 'painted'] as const).map((p) => facts(d, d.scenes[0], p))
-    expect(readme).toContain(`its ${a.pixels.toLocaleString('en')} tiles`)
-    expect(readme).toContain(`the largest error: ${a.worst.toFixed(1)} mm, on an object that is ${Math.round(a.hidden * 100)} % hidden`)
-    expect(readme).toContain(`gets ${b.peaks} peaks instead of ${a.peaks}`)
+    expect(readme).toContain(`With plain paint the detector finds ${a.peaks} peaks. With patterned paint it finds ${b.peaks}.`)
+    expect(readme).toContain(`the largest error in the plain scene, ${a.worst.toFixed(1)} mm on an object that is ${Math.round(a.hidden * 100)} % hidden`)
     expect(readme).toContain(`Over ${TABLE.pictures.toLocaleString('en')} test pictures the median position error is ${TABLE.median.toFixed(2)} mm, and ${TABLE.perfect.toFixed(2)} mm with perfect boxes`)
   })
 })

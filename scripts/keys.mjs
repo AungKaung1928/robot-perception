@@ -170,8 +170,9 @@ try {
   const after4 = await js(`document.querySelector('.fall-value b').textContent`)
   await press('ArrowRight')
   await until('step 5', () => js(`${fall}.pos === '4.00'`))
-  const step5 = await js(`location.hash + ' ' + ${fall}.step + ' ' + document.querySelectorAll('.fall-marks .box').length`)
-  report('Pixel Fall: 6 peaks plain, 15 patterned; arrow right on the scrubber → step 5 with 15 boxes', before4 === '6' && after4 === '15' && step5 === '#/ boxes 15' ? [] : [`peaks ${before4} → ${after4}, then ${step5}`])
+  const marks = `document.querySelector('.fall-marks').dataset`
+  const step5 = await js(`[location.hash, ${fall}.step, ${marks}.plainBoxes, ${marks}.paintedBoxes].join(' ')`)
+  report('Pixel Fall: 6 peaks plain, 15 patterned; arrow right on the scrubber → step 5 with 6 and 15 boxes', before4 === '6' && after4 === '15' && step5 === '#/ boxes 6 15' ? [] : [`peaks ${before4} → ${after4}, then ${step5}`])
 
   // Two quick presses are two steps: the second counts from the step the figure is moving to, not from where it is.
   await js(`(() => { const r = document.getElementById('fall-scrub'); const go = (key) => r.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })); go('ArrowLeft'); setTimeout(() => go('ArrowLeft'), 60) })()`)

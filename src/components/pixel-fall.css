@@ -6,8 +6,8 @@
   --room-line: #3a3f44;
   --fall-ink: #f0f1f2;
   --fall-ink-2: #b3b8be;
-  --fall-score: #4fc1b8;
-  --fall-net: #ff7a4a;
+  --fall-score: #5bf5d8;
+  --fall-net: #ff8756;
   /* The pipeline's kind colours, in their dark-theme values: this room is dark in both themes. */
   --k-optics: #5cc8e4;
   --k-pixels: #a9b4c6;
@@ -98,33 +98,6 @@
 .fall-loading {
   place-self: center;
   color: var(--fall-ink-2);
-}
-
-.fall-marks polyline,
-.fall-marks polygon,
-.fall-marks line,
-.fall-marks path {
-  fill: none;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-.fall-marks .grid { stroke: var(--fall-ink); stroke-opacity: 0.2; stroke-width: 1; }
-.fall-marks .cut { stroke: var(--fall-ink); stroke-width: 1.5; stroke-dasharray: 5 5; fill: var(--fall-ink); fill-opacity: 0.1; }
-.fall-marks .lens { stroke: var(--fall-ink-2); stroke-width: 1; }
-.fall-marks .lens circle { fill: var(--fall-ink); stroke: none; }
-.fall-marks .box { stroke: var(--fall-ink); stroke-width: 2; }
-.fall-marks .box.none { stroke-dasharray: 4 4; stroke-opacity: 0.75; }
-.fall-marks .ray { stroke: var(--fall-net); stroke-width: 1.5; }
-.fall-marks .hit { fill: var(--fall-net); stroke: var(--room); stroke-width: 1.5; }
-.fall-marks .miss { stroke: var(--fall-net); stroke-width: 2; }
-.fall-marks .gap { stroke: var(--fall-ink); stroke-width: 2.5; }
-.fall-marks .truth { fill: none; stroke: var(--fall-ink); stroke-width: 2; }
-.fall-marks .worst {
-  fill: var(--fall-ink);
-  font: 600 1.125rem var(--font-mono);
-  paint-order: stroke;
-  stroke: var(--room);
-  stroke-width: 5px;
 }
 
 .fall-text {

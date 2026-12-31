@@ -9,9 +9,11 @@ How a robot turns camera pixels into object positions, in twelve chapters. Every
 
 **Live: https://pixels-to-pose.vercel.app**
 
-<img src="docs/media/pixel-fall.webp" width="720" alt="Pixel Fall: the pixels of one picture group into cells, rise into score towers, are cut to six peaks, become boxes, then fall along their camera rays onto the table, where the largest position error, 40.9 mm, is marked">
+<img src="docs/media/pixel-fall.gif" width="720" alt="Pixel Fall compares 6 peaks on plain objects with 15 on patterned objects, then traces the plain objects’ box centres to the table and magnifies a 40.9 mm position error.">
 
-The home page follows one picture through the network down to millimetres on the table. Each of its 36,864 tiles is a real pixel, each tower a real score of the trained detector, and in the last step every pixel moves along its own camera ray. It stops at the largest error: 40.9 mm, on an object that is 39 % hidden. Switch the paint and the same scene, object for object, gets 15 peaks instead of 6. Over 2,000 test pictures the median position error is 5.27 mm, and 5.29 mm with perfect boxes: the step from box to table is the limit, not the network.
+Pixel Fall shows the same six objects side by side. With plain paint the detector finds 6 peaks. With patterned paint it finds 15. Follow the gold marker from one cell in the image to the table. The magnifier shows the largest error in the plain scene, 40.9 mm on an object that is 39 % hidden.
+
+Over 2,000 test pictures the median position error is 5.27 mm, and 5.29 mm with perfect boxes. Even perfect boxes leave about 5 mm of error when projecting their centres onto a flat plane.
 
 In chapter 2, a 27k-parameter soft-argmax head finds the cube to 0.59 mm median error.
 
