@@ -1236,3 +1236,7 @@ td.num {
     white-space: normal;
   }
 }
+/* A last card left alone in its row, with two columns and with three, fills the row. */
+.ov-grid li:last-child:nth-child(6n + 1) {
+  grid-column: 1 / -1;
+}
