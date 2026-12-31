@@ -56,7 +56,7 @@ export const WORDS = {
   },
   fov: {
     en: ['Field of view', 'the angle the camera sees, here from the top edge of the image to the bottom edge.'],
-    ja: ['視野角', 'カメラに写る範囲の角度。ここでは画像の上端から下端まで。'],
+    ja: ['画角', 'カメラに写る範囲の角度。ここでは画像の上端から下端まで。'],
   },
   heatmap: {
     en: ['Heatmap', 'a coarse grid laid over the image with one score per cell: how likely an object’s centre is there.'],
