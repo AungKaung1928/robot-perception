@@ -16,6 +16,8 @@ describe('Detect / Camera / Keypoint text numbers come from mujoco-cube-pose-cnn
     expect(count(detectSrc, `${by('hue').median.toFixed(2)} mm`)).toBe(2)
     expect(count(detectSrc, `${detectPct(by('hue'))} %`)).toBe(2)
     expect(count(detectSrc, `${onnx.latency_ms['1'].toFixed(2)} ms`)).toBe(2)
+    expect(count(detectSrc, `${by('flatten').ms.toFixed(2)} and ${by('softargmax').ms.toFixed(2)} ms`)).toBe(1)
+    expect(count(detectSrc, `${by('flatten').ms.toFixed(2)} ms と ${by('softargmax').ms.toFixed(2)} ms`)).toBe(1)
   })
   it('Detect: one fitted scalar removes most of the CNN lead over OpenCV (saturation rule)', () => {
     const lead = by('sat').median - by('softargmax').median
@@ -51,7 +53,7 @@ describe('Detect / Camera / Keypoint text numbers come from mujoco-cube-pose-cnn
     expect(keypointSrc).not.toContain('バックボーンとデータは同じ')
     expect(keypointSrc).toContain('then one dense layer')
   })
-  it('Keypoints: soft-argmax head 5x smaller, 2.6x faster than flatten', () => {
+  it('Keypoints: soft-argmax head 5x smaller, 4.1x faster than flatten', () => {
     const smaller = Math.round(by('flatten').params / by('softargmax').params)
     const faster = (by('flatten').ms / by('softargmax').ms).toFixed(1)
     expect(keypointSrc).toContain(`is ${smaller}× smaller, ${faster}× faster and more accurate`)
