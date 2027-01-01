@@ -9,9 +9,11 @@ How a robot turns camera pixels into object positions, in thirteen chapters. Eve
 
 **Live: https://pixels-to-pose.vercel.app**
 
-<img src="docs/media/pixel-fall.gif" width="720" alt="Pixel Fall compares 6 peaks on plain objects with 15 on patterned objects, then traces the plain objects’ box centres to the table and magnifies a 40.9 mm position error.">
+<img src="docs/media/pixel-fall.gif" width="720" alt="Ray journey projects the detected box centres onto a table. Inspect zooms in on each detection. Paint switch reveals extra peaks on patterned objects.">
 
-Pixel Fall shows the same six objects side by side. With plain paint the detector finds 6 peaks. With patterned paint it finds 15. Follow the gold marker from one cell in the image to the table. The magnifier shows the largest error in the plain scene, 40.9 mm on an object that is 39 % hidden.
+Follow the red line in **Ray journey** from the camera image to the table. **Inspect** shows the largest error in the plain scene, 40.9 mm on an object that is 39 % hidden.
+
+Drag the divider in **Paint switch** to compare the same six objects. With plain paint the detector finds 6 peaks. With patterned paint it finds 15. [All 8 steps](https://pixels-to-pose.vercel.app/?view=steps) shows how the network turns pixels into positions.
 
 Over 2,000 rendered test pictures the median position error is 5.27 mm, and 5.29 mm with perfect boxes. Even perfect boxes leave about 5 mm of error when projecting their centres onto a flat plane.
 
