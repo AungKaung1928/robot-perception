@@ -115,24 +115,30 @@ checksOf: try {
   await send('Runtime.enable')
 
   // Every Tab stop on every chapter page shows focus: a CSS outline, or the stroke the pipeline nodes draw instead.
-  // Tab until focus leaves the page (back to body), so every stop is visited; fail if that takes more than 80 presses.
+  // Chrome can return directly from the last chapter link to the header without a body stop.
+  // Require the final link before accepting either boundary, so an early loop still fails.
   if (PART !== 'rest') for (const id of ['camera', 'detect', 'keypoints', 'map', 'peaks', 'real', 'int8', 'fusion', 'box', 'search', 'ground', 'augment', 'clock']) {
     await open(`#/${id}`)
     const hidden = new Set()
     let stops = 0
     let wrapped = false
-    for (let k = 0; k < 80 && !wrapped; k++) {
+    let reachedLast = false
+    for (let k = 0; k < 80; k++) {
       await press('Tab')
       const f = await js(`(() => { const a = document.activeElement; if (!a || a === document.body) return 'body'
         const node = a.closest('.pipe-node'); const s = getComputedStyle(a)
         const ok = node ? getComputedStyle(node.querySelector('rect')).strokeWidth === '3px' : s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2
         return (ok ? 'ok ' : 'NO ') + (a.id || a.tagName + '.' + (a.className?.baseVal ?? a.className) + ':' + (a.textContent ?? '').trim().slice(0, 20)) })()`)
-      if (f === 'body') wrapped = stops > 0
-      else stops++
+      if (reachedLast && (f === 'body' || f === 'ok home-link')) {
+        wrapped = true
+        break
+      }
+      if (f !== 'body') stops++
+      if (f === 'ok ch-next') reachedLast = true
       if (f.startsWith('NO')) hidden.add(f.slice(3))
     }
     report(`every Tab stop on #/${id} shows focus (${stops} stops)`, [
-      ...(wrapped ? [] : [`focus never left the page after ${stops} stops`]),
+      ...(wrapped ? [] : [`incomplete Tab traversal after ${stops} stops`]),
       ...(hidden.size ? [`no visible focus: ${[...hidden].join(', ')}`] : []),
     ])
   }
