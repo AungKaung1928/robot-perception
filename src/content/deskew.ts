@@ -1,6 +1,6 @@
 // Chapter 10, "is it motion distortion?". src/data/search/deskew_*.json and score_optimum_both_near15.json are byte
 // copies of camera-lidar-perception runs/ (scripts/sources.json pins the commit): the search of the chapter on the
-// fast drive, with every LiDAR point moved to the camera trigger time (spin 1: Velodyne turning clockwise), with the
+// fast drive, with every LiDAR point moved to the scan stamp (spin 1: Velodyne turning clockwise), with the
 // same correction for the wrong spin direction as a control, and with points under 15 m only. spin_check.json is the
 // direct test of the direction: scan pairs registered onto each other under each correction (docs/SPIN_PLAN.md there).
 import all from '../data/search/score_optimum_both.json'

@@ -36,6 +36,11 @@ describe('sweep motion correction on drive 0002 (camera-lidar-perception runs/de
     expect(src).toContain('So this search cannot tell whether the correction helps')
     expect(src).toContain('この探索では判断できません')
   })
+  it('the note names the moment the source moves the points to: the scan stamp (clp/deskew.py), not the later camera stamp', () => {
+    expect(src).toContain('to the scan’s time stamp (the moment the scanner faces forward)')
+    expect(src).toContain('スキャンのタイムスタンプ (スキャナーが正面を向いた瞬間) に合わせる')
+    expect(src).not.toMatch(/trigger time|撮影時刻/)
+  })
   it('one subset, the same in all three rows, makes most of the spread: the other nine scatter by less than 0.2 deg', () => {
     expect(FAR_YAW).toEqual([-2.5, -2.5, -2.4])
     for (const f of FIXES) {
