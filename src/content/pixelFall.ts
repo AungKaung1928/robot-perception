@@ -91,13 +91,13 @@ export const STEP_TEXT: Record<'en' | 'ja', Record<StepId, StepText>> = {
     scores: { name: 'Scores', value: (f) => f.top.toFixed(2), unit: 'highest score',
       text: (_, p) => p === 'plain'
         ? 'The answer is a score from 0 to 1: “the centre of an object is here”. The taller the tower, the surer the network.'
-        : 'Same objects, same light, new paint. The network never trained on patterns, so towers also grow where nothing stands.' },
+        : 'Same objects, same light, new paint. The network never trained on patterns, so high scores also appear where nothing stands.' },
     peaks: { name: 'Peaks', value: (f) => String(f.peaks), unit: 'peaks',
       text: (f, p) => `Cut everything under ${f.threshold.toFixed(2)}. Then keep a cell only if no neighbour is higher.${p === 'painted' ? ` ${f.peaks} peaks for ${f.objects} objects.` : ''}` },
     boxes: { name: 'Boxes', value: (f) => `${f.right} / ${f.objects}`, unit: 'objects found',
       text: (f) => `At each peak the network also gives a width, a height and a small shift. That is the box.${f.peaks > f.right ? ` ${f.peaks - f.right} boxes match no object of their class.` : ''}` },
     camera: { name: 'Rays', value: () => '1', unit: 'ray per pixel',
-      text: () => 'The robot’s camera took the picture from this point. A pixel is only a direction: a ray from the lens. It has no distance yet.' },
+      text: () => 'The robot’s camera took the picture from one point. A pixel is only a direction: a ray from the lens. It has no distance yet.' },
     fall: { name: 'Fall', value: (f) => `${f.plane.toFixed(0)} mm`, unit: 'above the table',
       text: () => 'So follow every ray down to one flat plane at the height of the objects’ middle. Tall objects smear away from the camera.' },
     check: { name: 'Check', value: (f) => `${f.worst.toFixed(1)} mm`, unit: 'largest error',
@@ -115,13 +115,13 @@ export const STEP_TEXT: Record<'en' | 'ja', Record<StepId, StepText>> = {
     scores: { name: 'スコア', value: (f) => f.top.toFixed(2), unit: '最高スコア',
       text: (_, p) => p === 'plain'
         ? '答えは「ここに物体の中心がある」という 0 から 1 のスコアです。塔が高いほど、ネットワークの確信が強いことを表します。'
-        : '物体も光も同じで、塗装だけを変えました。模様を学習していないため、何もない場所にも塔が立ちます。' },
+        : '物体も光も同じで、塗装だけを変えました。模様を学習していないため、何もない場所にも高いスコアが出ます。' },
     peaks: { name: 'ピーク', value: (f) => String(f.peaks), unit: '個のピーク',
       text: (f, p) => `${f.threshold.toFixed(2)} 未満を切り捨て、隣のどのセルよりも低くないセルだけを残します。${p === 'painted' ? `物体 ${f.objects} 個に対してピークは ${f.peaks} 個です。` : ''}` },
     boxes: { name: 'ボックス', value: (f) => `${f.right} / ${f.objects}`, unit: '検出できた物体',
       text: (f) => `ネットワークは各ピークで幅、高さ、小さなずれも出します。これがボックスになります。${f.peaks > f.right ? `${f.peaks - f.right} 個のボックスは、位置と形の種類がどの物体とも一致しません。` : ''}` },
     camera: { name: '光線', value: () => '1', unit: '画素ごとの光線',
-      text: () => 'この画像は、ロボットのカメラがこの点から撮ったものです。画素が表すのは方向、つまりレンズから出る光線だけで、距離はまだ分かりません。' },
+      text: () => 'この画像は、ロボットのカメラが 1 つの点から撮ったものです。画素が表すのは方向、つまりレンズから出る光線だけで、距離はまだ分かりません。' },
     fall: { name: '落下', value: (f) => `${f.plane.toFixed(0)} mm`, unit: 'テーブルからの高さ',
       text: () => 'そこで、すべての光線を物体の中ほどの高さの平面までたどります。背の高い物体はカメラから遠ざかる向きに伸びて写ります。' },
     check: { name: '確認', value: (f) => `${f.worst.toFixed(1)} mm`, unit: '最大の誤差',

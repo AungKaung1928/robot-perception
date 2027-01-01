@@ -41,6 +41,13 @@ describe('step texts', () => {
       expect(b.peaks).toBeGreaterThan(b.right)
     }
   })
+  it('the shared texts of Paint switch and Ray journey name no tower and no camera point, which only the 8 steps draw', () => {
+    const f = facts(d, d.scenes[0], 'painted')
+    for (const t of Object.values(STEP_TEXT)) {
+      expect(t.scores.text(f, 'painted')).not.toMatch(/tower|塔/i)
+      expect(t.camera.text(f, 'plain')).not.toMatch(/this point|この点/)
+    }
+  })
   it('the note: hidden objects are worse, and perfect boxes do not help', () => {
     expect(TABLE.hidden).toBeGreaterThan(1.5 * TABLE.open)
     expect(Math.abs(TABLE.perfect - TABLE.median)).toBeLessThan(0.1)
