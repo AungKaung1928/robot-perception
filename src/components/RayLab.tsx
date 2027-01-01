@@ -48,7 +48,7 @@ export function RayLab({data,scene,view}: {data:Walkthrough;scene:SceneData;view
     if (!play) return
     let id = 0, last = performance.now()
     const tick = (now:number) => {
-      const dt = Math.min(80,now-last)
+      const dt = Math.max(0, Math.min(80, now-last))
       last = now
       setTime(v => Math.min(1,v + dt/10000))
       id = requestAnimationFrame(tick)
@@ -81,7 +81,7 @@ export function RayLab({data,scene,view}: {data:Walkthrough;scene:SceneData;view
         <text x="622" y="210">{ja?'模様あり':'Patterned'}</text>
       </> : inspect ? <>
         <g transform="translate(40 12) scale(1.8)"><Picture scene={scene} paint="plain" boxes selected={active} choose={choose}/></g>
-        <path d={`M${40+r*1.8} ${12+(y+b)*.9} H408 L469 135`} stroke="var(--peak)" strokeWidth="2" fill="none"/>
+        <path d={`M${40+r*1.8} ${12+(y+b)*.9} H408 L469 135`} stroke="var(--bad-ink)" strokeWidth="2" fill="none"/>
         <svg x="467" y="34" width="202" height="202" viewBox={[(x+r-zoom)/2,(y+b-zoom)/2,zoom,zoom].join(' ')}>
           <Picture scene={scene} paint="plain" boxes selected={active}/>
         </svg>
@@ -98,7 +98,7 @@ export function RayLab({data,scene,view}: {data:Walkthrough;scene:SceneData;view
           const [tx,ty] = project(scene.objects[object].xy_mm)
           const k = ramp(time,.5,.74), hot = i===worst
           const tip = p.map((v,j)=>a[j]+(v-a[j])*k)
-          return <g key={i} stroke={hot?'var(--peak)':'var(--accent)'} strokeWidth={hot?3:1.4}>
+          return <g key={i} stroke={hot?'var(--bad-ink)':'var(--accent)'} strokeWidth={hot?3:1.4}>
             <path d={`M${tx-5} ${ty}h10m-5 -5v10`} stroke="var(--ink)" strokeWidth="2"/>
             {n>=2 && <g opacity={hot?1:.48}>{line(a,tip)}<circle cx={tip[0]} cy={tip[1]} r={hot?6:3} fill="currentColor"/></g>}
             {n===3 && hot && <>{line(p,[tx,ty])}<path d={`M${p.join(' ')} L510 74h21`} fill="none" strokeWidth="1.6"/>
@@ -124,10 +124,10 @@ export function RayLab({data,scene,view}: {data:Walkthrough;scene:SceneData;view
       </>}
     </div>
     <div className="lab-controls">
-      {view===0 && <div className="stages">{steps.map((s,i)=><button key={s} id={'ray-'+s} aria-pressed={i===n} onClick={()=>seek(i===3?1:(i+.5)/4)}>{t[s].name}</button>)}</div>}
+      {view===0 && <div className="stages">{steps.map((s,i)=><button key={s} id={'ray-'+s} aria-pressed={i===n} onClick={()=>seek(i===3?1:(i+.8)/4)}>{t[s].name}</button>)}</div>}
       <button id="lab-play" onClick={()=>{if(play) pick(time);else {if(time>=1)setTime(0);setPlay(true)}}}>{play?(ja?'一時停止':'Pause'):(ja?'再生':'Play')}</button>
-      <input id="lab-time" type="range" min="0" max="1000" aria-label={label} value={Math.round(time*1000)} onChange={e=>pick(+e.target.value/1000)}/>
-      <button id="lab-reset" onClick={()=>pick(end)}>{paint?(ja?'中央':'Centre'):inspect?t.check.unit:t.check.name}</button>
+      <input id="lab-time" type="range" min="0" max={inspect ? found.length-1 : 1000} aria-label={label} value={inspect ? active : Math.round(time*1000)} onChange={e=>inspect ? choose(+e.target.value) : seek(+e.target.value/1000)}/>
+      <button id="lab-reset" onClick={()=>pick(view===0 ? n===3 ? 0 : (n+1.6)/4 : end)}>{paint?(ja?'中央':'Centre'):inspect?t.check.unit:n===3?(ja?'最初へ':'Restart'):(ja?'次へ':'Next step')}</button>
     </div>
   </div>
 }

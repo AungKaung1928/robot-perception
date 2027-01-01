@@ -69,7 +69,7 @@
   font:600 19px var(--font-mono);
 }
 .diagram .big { font:600 38px var(--font-body); fill:var(--accent) }
-.diagram .miss { fill:var(--peak); font-weight:bold }
+.diagram .miss { fill:var(--bad-ink); font-weight:bold }
 .lab-info {
   grid-area:info;
   align-self:stretch;
