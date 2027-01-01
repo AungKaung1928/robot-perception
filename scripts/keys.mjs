@@ -44,6 +44,8 @@ if (!CHROME) {
   process.exit(2)
 }
 
+// Another server on this port would be checked instead of this build.
+if (await fetch(BASE).then(() => true, () => false)) throw new Error(`port ${PORT} is taken: stop the other server first`)
 const profile = mkdtempSync(join(tmpdir(), 'keys-'))
 const vite = spawn(join(ROOT, 'node_modules/.bin/vite'), ['preview', '--port', String(PORT), '--strictPort'], { cwd: ROOT, stdio: 'ignore' })
 const chrome = spawn(

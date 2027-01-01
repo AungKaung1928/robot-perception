@@ -77,6 +77,8 @@ const mainOf = (dom) => dom.match(/<main>([\s\S]*)<\/main>/)?.[1] ?? ''
 const h1Of = (html) => html.match(/<h1[^>]*>([^<]+)<\/h1>/)?.[1]?.trim() ?? ''
 
 async function startServer() {
+  // Another server on this port would be checked instead of this build.
+  if (await fetch(BASE).then(() => true, () => false)) throw new Error(`port ${PORT} is taken: stop the other server first`)
   const vite = spawn(join(ROOT, 'node_modules/.bin/vite'), ['preview', '--port', String(PORT), '--strictPort'], {
     cwd: ROOT,
     stdio: 'ignore',
