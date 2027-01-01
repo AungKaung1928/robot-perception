@@ -8,6 +8,7 @@ import flat from '../data/cube/hard_flat.json'
 import soft from '../data/cube/hard_softargmax.json'
 import onnx from '../data/cube/onnx_report.json'
 import latency from '../data/cube/latency.json'
+import latency1 from '../data/cube/latency_1thread.json'
 
 export const CUBE_SOURCE = {
   repo: 'AungKaung1928/mujoco-cube-pose-cnn',
@@ -21,6 +22,9 @@ export const CUBE_SOURCE = {
     'onnx_report.json': 'f4fbc989363e784245dcd5fafbaee8aad114630eef027e3cdbda4a8ef7f9eb65',
   },
 }
+/** Flatten network against soft-argmax network with PyTorch on one thread (same session rules, torch_threads 1). */
+export const HEAD_SPEED_1T = latency1.rows.cnn_flat_torch.ms / latency1.rows.cnn_softargmax_torch.ms
+export const LATENCY_1T_SOURCE = { commit: '695d55085ad5c94bd91703e1e183c73ab5eedf8e', sha256: '4df91a76d33eb82cdd57b47646ff0089f4c6d560247c393112d4870872087f2e' }
 /** The times of all rows: one quiet session on 2027-01-01, a later commit of the same repo than the errors above. */
 export const LATENCY_SOURCE = { commit: 'e6375d2fb385dc748a16607e6f3244a61402c072', sha256: 'e3fe16c2e3134721e16a4a15fc015a833ae1555b46428e6a743b62a70a5d232a' }
 

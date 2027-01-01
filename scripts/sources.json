@@ -99,6 +99,11 @@
     "commit": "e6375d2fb385dc748a16607e6f3244a61402c072",
     "path": "runs/latency.json"
   },
+  "cube/latency_1thread.json": {
+    "repo": "AungKaung1928/mujoco-cube-pose-cnn",
+    "commit": "695d55085ad5c94bd91703e1e183c73ab5eedf8e",
+    "path": "runs/latency_1thread.json"
+  },
   "cube/onnx_report.json": {
     "repo": "AungKaung1928/mujoco-cube-pose-cnn",
     "commit": "5ff436a09880a1e79d09f4db78f3f600d87665f8",

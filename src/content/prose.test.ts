@@ -5,7 +5,7 @@ import keypointSrc from '../KeypointChapter.tsx?raw'
 import onnx from '../data/cube/onnx_report.json'
 import { metresPerPixel } from '../lib/camera'
 import { DEFAULT } from './camera'
-import { detectPct, methods } from './detect'
+import { HEAD_SPEED_1T, detectPct, methods } from './detect'
 
 // Numbers typed into chapter text (EN and JA each), checked against the hash-pinned data files.
 const by = (id: string) => methods.find((m) => m.id === id)!
@@ -53,13 +53,13 @@ describe('Detect / Camera / Keypoint text numbers come from mujoco-cube-pose-cnn
     expect(keypointSrc).not.toContain('バックボーンとデータは同じ')
     expect(keypointSrc).toContain('then one dense layer')
   })
-  it('Keypoints: soft-argmax head 5x smaller, 4.1x faster than flatten', () => {
+  it('Keypoints: soft-argmax head 5x smaller, 4.1x faster than flatten on 8 threads, 1.2x on one', () => {
     const smaller = Math.round(by('flatten').params / by('softargmax').params)
     const faster = (by('flatten').ms / by('softargmax').ms).toFixed(1)
-    expect(keypointSrc).toContain(`is ${smaller}× smaller, ${faster}× faster and more accurate`)
+    expect(keypointSrc).toContain(`is ${smaller}× smaller, ${faster}× faster on 8 PyTorch threads (${HEAD_SPEED_1T.toFixed(1)}× on one thread) and more accurate`)
     expect(by('softargmax').median).toBeLessThan(by('flatten').median)
     expect(by('softargmax').p95).toBeLessThan(by('flatten').p95)
     expect(keypointSrc).toContain(`${smaller} 分の 1`)
-    expect(keypointSrc).toContain(`${faster} 倍`)
+    expect(keypointSrc).toContain(`8 スレッドでは ${faster} 倍 (1 スレッドでは ${HEAD_SPEED_1T.toFixed(1)} 倍)`)
   })
 })

@@ -6,7 +6,8 @@ import flat from '../data/cube/hard_flat.json?raw'
 import soft from '../data/cube/hard_softargmax.json?raw'
 import onnx from '../data/cube/onnx_report.json?raw'
 import latency from '../data/cube/latency.json?raw'
-import { CUBE_SOURCE, LATENCY_SOURCE, cheapest, detectPct, methods, passing } from './detect'
+import latency1 from '../data/cube/latency_1thread.json?raw'
+import { CUBE_SOURCE, LATENCY_1T_SOURCE, LATENCY_SOURCE, cheapest, detectPct, methods, passing } from './detect'
 
 describe('classical or learned (mujoco-cube-pose-cnn README)', () => {
   it('the fixed-hue rule never passes: it finds the cube in 10.9 % of images', () => {
@@ -58,6 +59,11 @@ describe('data files = mujoco-cube-pose-cnn files at the pinned commit', () => {
   for (const [name, raw] of Object.entries(files))
     it(`sha256 of ${name}`, async () => expect(await sha(raw)).toBe(CUBE_SOURCE.sha256[name as keyof typeof CUBE_SOURCE.sha256]))
   it('sha256 of latency.json', async () => expect(await sha(latency)).toBe(LATENCY_SOURCE.sha256))
+  it('the one-thread run: same hash, one PyTorch thread, quiet', async () => {
+    expect(await sha(latency1)).toBe(LATENCY_1T_SOURCE.sha256)
+    const { conditions } = JSON.parse(latency1)
+    expect([conditions.quiet, conditions.torch_threads]).toEqual([true, 1])
+  })
   it('table as printed (source README results table)', () => {
     expect(methods.map((m) => [m.id, detectPct(m), m.median.toFixed(2), m.p95.toFixed(2), m.ms.toFixed(2)])).toEqual([
       ['hue', '10.9', '3.22', '5.21', '0.05'],
