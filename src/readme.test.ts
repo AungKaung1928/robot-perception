@@ -17,7 +17,7 @@ import { at } from './content/pitchwhy'
 describe('README headline number', () => {
   it('quotes the soft-argmax head parameters and median error from src/content/detect.ts', () => {
     const m = methods.find((x) => x.id === 'softargmax')!
-    expect(readme).toContain(`${Math.round(m.params / 1000)}k-parameter soft-argmax head finds the cube to ${m.median.toFixed(2)} mm median error`)
+    expect(readme).toContain(`${Math.round(m.params / 1000)}k-parameter soft-argmax head finds the cube in rendered pictures to ${m.median.toFixed(2)} mm median error`)
   })
 })
 
@@ -62,6 +62,6 @@ describe('README Pixel Fall paragraph = the figure and its data', () => {
     const [a, b] = (['plain', 'painted'] as const).map((p) => facts(d, d.scenes[0], p))
     expect(readme).toContain(`With plain paint the detector finds ${a.peaks} peaks. With patterned paint it finds ${b.peaks}.`)
     expect(readme).toContain(`the largest error in the plain scene, ${a.worst.toFixed(1)} mm on an object that is ${Math.round(a.hidden * 100)} % hidden`)
-    expect(readme).toContain(`Over ${TABLE.pictures.toLocaleString('en')} test pictures the median position error is ${TABLE.median.toFixed(2)} mm, and ${TABLE.perfect.toFixed(2)} mm with perfect boxes`)
+    expect(readme).toContain(`Over ${TABLE.pictures.toLocaleString('en')} rendered test pictures the median position error is ${TABLE.median.toFixed(2)} mm, and ${TABLE.perfect.toFixed(2)} mm with perfect boxes`)
   })
 })

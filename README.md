@@ -13,9 +13,9 @@ How a robot turns camera pixels into object positions, in thirteen chapters. Eve
 
 Pixel Fall shows the same six objects side by side. With plain paint the detector finds 6 peaks. With patterned paint it finds 15. Follow the gold marker from one cell in the image to the table. The magnifier shows the largest error in the plain scene, 40.9 mm on an object that is 39 % hidden.
 
-Over 2,000 test pictures the median position error is 5.27 mm, and 5.29 mm with perfect boxes. Even perfect boxes leave about 5 mm of error when projecting their centres onto a flat plane.
+Over 2,000 rendered test pictures the median position error is 5.27 mm, and 5.29 mm with perfect boxes. Even perfect boxes leave about 5 mm of error when projecting their centres onto a flat plane.
 
-In chapter 2, a 27k-parameter soft-argmax head finds the cube to 0.59 mm median error.
+In chapter 2, a 27k-parameter soft-argmax head finds the cube in rendered pictures to 0.59 mm median error.
 
 | Chapter | Number on its card |
 |---|---|

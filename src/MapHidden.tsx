@@ -27,7 +27,7 @@ const T = {
     bands: { '0.9-1.0': 'at least 90 % visible', '0.5-0.9': '50 to 90 % visible', '0.0-0.5': 'under 50 % visible' } as Record<Band, string>,
     recall: (band: string, count: string) => `Recall at IoU 0.5, ${band} (${count} objects)`,
     note: `The classical pipeline's ${N.classical} is an average over very different cases. Between its best and worst class there are ${N.spreadC} points of AP (the detector: ${N.spreadL}). Its boxes are mostly in the right place and the class on them is wrong: AP50 is ${N.agnostic} with the class ignored and ${N.aware} with it. And on objects that are more than half hidden its recall is ${N.hiddenC}: it does not get worse there, it stops, while the detector's recall there is ${N.hiddenL}. mAP hardly shows this, because only ${N.hiddenN} of the ${N.objects} objects (${N.hiddenShare} %) are that hidden.`,
-    caveat: 'Same 2,000 validation images for both. Visibility is split by recall, not AP: a detection does not say how hidden it thinks its object is, so false positives cannot be assigned to a band. Recall is the mean of the three per-class recalls.',
+    caveat: 'Same 2,000 rendered validation images for both. Visibility is split by recall, not AP: a detection does not say how hidden it thinks its object is, so false positives cannot be assigned to a band. Recall is the mean of the three per-class recalls.',
     source: 'mujoco-clutter-detect runs/baseline_hard.json, runs/quant_minmax.json (fp32 reference)',
   },
   ja: {
@@ -38,7 +38,7 @@ const T = {
     bands: { '0.9-1.0': '90 % 以上見えている', '0.5-0.9': '50〜90 % 見えている', '0.0-0.5': '見えているのは 50 % 未満' } as Record<Band, string>,
     recall: (band: string, count: string) => `IoU 0.5 での再現率、${band} (${count} 個)`,
     note: `古典的パイプラインの ${N.classical} は、まったく違う場合の平均です。最も良いクラスと最も悪いクラスの AP の差は ${N.spreadC} あります (検出器は ${N.spreadL})。ボックスの位置はほぼ合っていて、間違っているのはクラスです。AP50 はクラスを無視すると ${N.agnostic}、クラスを含めると ${N.aware} です。そして半分より多く隠れた物体では再現率が ${N.hiddenC} になります。性能が少し下がるのではなく、検出自体が止まります。検出器の再現率はそこでも ${N.hiddenL} です。mAP にはほとんど現れません。そこまで隠れた物体は ${N.objects} 個のうち ${N.hiddenN} 個 (${N.hiddenShare} %) しかないからです。`,
-    caveat: 'どちらも同じ検証画像 2,000 枚です。見え方の区分ごとの成績は、AP ではなく再現率で示します。検出は、対象がどれだけ隠れているかを答えないので、誤検出をどの区分にも割り当てられないためです。再現率は 3 クラスそれぞれの再現率の平均です。',
+    caveat: 'どちらもレンダリングした同じ検証画像 2,000 枚です。見え方の区分ごとの成績は、AP ではなく再現率で示します。検出は、対象がどれだけ隠れているかを答えないので、誤検出をどの区分にも割り当てられないためです。再現率は 3 クラスそれぞれの再現率の平均です。',
     source: 'mujoco-clutter-detect runs/baseline_hard.json、runs/quant_minmax.json (fp32 の基準)',
   },
 }

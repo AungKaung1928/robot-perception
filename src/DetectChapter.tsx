@@ -36,7 +36,7 @@ const T = {
     eyebrow: 'Detection and pose',
     title: 'Classical or learned?',
     intro:
-      'Find a cube on a table and report where it is. The cube changes colour, the light and the table shade change. Set the accuracy your robot needs and see which method is the fastest one that delivers it.',
+      'Find a cube on a table in rendered pictures and report where it is. The cube changes colour, the light and the table shade change. Set the accuracy your robot needs and see which method is the fastest one that delivers it.',
     tol: 'Allowed position error',
     stat: 'Judged on',
     median: 'median',
@@ -67,7 +67,7 @@ const T = {
     eyebrow: '検出と姿勢推定',
     title: '古典的手法か、学習か',
     intro:
-      'テーブル上のキューブを見つけ、その位置を答えます。キューブの色、照明、テーブルの明るさは毎回変わります。ロボットに必要な精度を設定し、それを満たす最も速い手法を見てください。',
+      'レンダリングした画像でテーブル上のキューブを見つけ、その位置を答えます。キューブの色、照明、テーブルの明るさは毎回変わります。ロボットに必要な精度を設定し、それを満たす最も速い手法を見てください。',
     tol: '許容する位置誤差',
     stat: '判定に使う値',
     median: '中央値',

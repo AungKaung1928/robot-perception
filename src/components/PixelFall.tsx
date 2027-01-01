@@ -18,7 +18,7 @@ const TEXT = {
     picture: 'Picture', pictureN: (i: number) => `Picture ${i}`, paint: 'Paint', plain: 'Plain', painted: 'Patterned',
     network: 'network', truth: 'true position', nothing: 'no match: nothing there, or wrong shape class', grid: 'grid: 50 mm',
     still: 'This browser is drawing slowly, so each step appears as a still picture.',
-    all: `All ${TABLE.pictures.toLocaleString('en')} test pictures: ${TABLE.found.toLocaleString('en')} of ${TABLE.objects.toLocaleString('en')} objects found, median error ${TABLE.median.toFixed(2)} mm, ${TABLE.open.toFixed(2)} mm for objects in full view and ${TABLE.hidden.toFixed(2)} mm for objects at least 30 % hidden. With perfect boxes it is still ${TABLE.perfect.toFixed(2)} mm: the limit is the step from box to table, not the network.`,
+    all: `All ${TABLE.pictures.toLocaleString('en')} rendered test pictures: ${TABLE.found.toLocaleString('en')} of ${TABLE.objects.toLocaleString('en')} objects found, median error ${TABLE.median.toFixed(2)} mm, ${TABLE.open.toFixed(2)} mm for objects in full view and ${TABLE.hidden.toFixed(2)} mm for objects at least 30 % hidden. With perfect boxes it is still ${TABLE.perfect.toFixed(2)} mm: the limit is the step from box to table, not the network.`,
     source: 'Data and method',
   },
   ja: {
@@ -28,7 +28,7 @@ const TEXT = {
     picture: '画像', pictureN: (i: number) => `画像 ${i}`, paint: '塗装', plain: '無地', painted: '模様あり',
     network: 'ネットワーク', truth: '本当の位置', nothing: '一致なし（物体がない、または形の種類が違う）', grid: 'マス目: 50 mm',
     still: 'このブラウザでは描画が遅いため、各ステップを静止画で表示します。',
-    all: `テスト画像 ${TABLE.pictures.toLocaleString('en')} 枚全体: 物体 ${TABLE.objects.toLocaleString('en')} 個中 ${TABLE.found.toLocaleString('en')} 個を検出、誤差の中央値は ${TABLE.median.toFixed(2)} mm、全体が見える物体で ${TABLE.open.toFixed(2)} mm、30 % 以上隠れた物体で ${TABLE.hidden.toFixed(2)} mm です。完全なボックスを使っても ${TABLE.perfect.toFixed(2)} mm なので、限界はネットワークではなく、ボックスからテーブルへの変換にあります。`,
+    all: `レンダリングしたテスト画像 ${TABLE.pictures.toLocaleString('en')} 枚全体: 物体 ${TABLE.objects.toLocaleString('en')} 個中 ${TABLE.found.toLocaleString('en')} 個を検出、誤差の中央値は ${TABLE.median.toFixed(2)} mm、全体が見える物体で ${TABLE.open.toFixed(2)} mm、30 % 以上隠れた物体で ${TABLE.hidden.toFixed(2)} mm です。完全なボックスを使っても ${TABLE.perfect.toFixed(2)} mm なので、限界はネットワークではなく、ボックスからテーブルへの変換にあります。`,
     source: 'データと方法',
   },
 }
