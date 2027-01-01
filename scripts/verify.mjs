@@ -199,8 +199,9 @@ try {
         else if (!/class="ov-value num">[^<]*\d/.test(card)) bad.push(`card ${ch.id} has no number`)
         if (card && !/<svg class="ov-thumb"[^>]*>.*?<rect class="on"/s.test(card)) bad.push(`card ${ch.id} has no thumbnail with a lit bar`)
       }
+      if (!p.dom.includes('class="diagram"') || !p.dom.includes('id="ray-check"')) bad.push('missing ray journey')
       // Pixel Fall: drawn (canvas and its line layer), one step lit, all eight steps, three pictures.
-      const fall = p.dom.match(/<section class="fall"[\s\S]*?<\/section>/)?.[0] ?? ''
+      const fall = load(hash, {lang, query: `?lang=${lang}&view=steps`}).dom.match(/<section class="fall"[\s\S]*?<\/section>/)?.[0] ?? ''
       if (!/<canvas/.test(fall) || !/class="fall-marks"/.test(fall)) bad.push('Pixel Fall is not drawn')
       if ((fall.match(/<button id="fall-\w+" type="button" aria-current="step"/g) ?? []).length !== 1) bad.push('Pixel Fall does not light exactly one step')
       if ((fall.match(/id="fall-scene-\d"/g) ?? []).length !== 3) bad.push('Pixel Fall does not offer three pictures')
@@ -210,7 +211,7 @@ try {
     }
     report(`overview at 390 px (${lang})`, phone('', lang))
     if (lang === 'en') report('overview at 768 px (en)', phone('', lang, 768))
-    const still = load('', { lang, reduce: true }).dom.match(/class="fall-stage" data-step="(\w+)" data-pos="([\d.]+)"/)
+    const still = load('', { lang, reduce: true, query: `?lang=${lang}&view=steps` }).dom.match(/class="fall-stage" data-step="(\w+)" data-pos="([\d.]+)"/)
     report(`Pixel Fall under reduced motion opens on the answer (${lang})`, still?.[1] === 'check' && still[2] === '7.00' ? [] : [`got ${still?.[0] ?? 'no figure'}`])
   }
   report('overview: numbers equal in English and Japanese', parity(overviewDom.en, overviewDom.ja))

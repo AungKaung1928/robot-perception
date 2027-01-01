@@ -1,19 +1,18 @@
-/* Look: contact sheet on a light table. White frames on cool grey, graphite controls, vermilion only for the peak/argmax, teal for learned output.
-   Layout: instrument bench. Stage ring left, stage sheet right, to-scale strips below. Hairlines and a surface ladder, no shadows. */
+/* Indigo controls and warm error marks on a cool drawing surface. */
 :root {
-  --bg: #eceeef;
+  --bg: #f6f8fc;
   --surface: #ffffff;
-  --surface-2: #dfe2e4;
-  --ink: #161718;
-  --ink-2: #45484c;
-  --ink-3: #5c6066;
-  --hairline: #d4d8db;
-  --hairline-strong: #9aa0a6;
-  --accent: #1b1c1e;
+  --surface-2: #e9efff;
+  --ink: #15223f;
+  --ink-2: #405274;
+  --ink-3: #546584;
+  --hairline: #d3dded;
+  --hairline-strong: #92a7cf;
+  --accent: #324ad0;
   --on-accent: #ffffff;
   --series-1: #0f6b6b;
   --peak: #b93a0b;
-  --focus: #1b1c1e;
+  --focus: #324ad0;
   --good: #1f9d55;
   --good-ink: #17703d;
   --bad: #d4382c;
@@ -48,27 +47,27 @@
   --k-eval: #865500;
   --k-eval-bg: #f8ebcf;
   --k-on-ink: #ffffff;
-  --film: #1b1c1e;
-  --on-film: #ececed;
+  --film: #17254a;
+  --on-film: #edf2ff;
   --on-film-2: #a3a7ad;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #111213;
-    --surface: #1a1b1d;
-    --surface-2: #242629;
-    --ink: #ececed;
-    --ink-2: #b4b7bb;
-    --ink-3: #8f9399;
-    --hairline: #2a2c2f;
-    --hairline-strong: #4a4d52;
-    --accent: #ececed;
-    --on-accent: #111213;
+    --bg: #10172b;
+    --surface: #192441;
+    --surface-2: #202f53;
+    --ink: #edf2ff;
+    --ink-2: #c4cfeb;
+    --ink-3: #aab9d9;
+    --hairline: #324365;
+    --hairline-strong: #6279a4;
+    --accent: #a9bcff;
+    --on-accent: #10172b;
     --series-1: #4fc1b8;
     --peak: #ff7a4a;
-    --focus: #ececed;
+    --focus: #edf2ff;
     --good: #3fb871;
     --good-ink: #6fd396;
     --bad: #ef5b4f;
@@ -85,28 +84,28 @@
     --k-output-bg: #15301a;
     --k-eval: #e8b85a;
     --k-eval-bg: #33260c;
-    --k-on-ink: #111213;
+    --k-on-ink: #10172b;
     --film: #2c2e31;
-  --on-film: #ececed;
+  --on-film: #edf2ff;
   --on-film-2: #a3a7ad;
     color-scheme: dark;
   }
 }
 
 :root[data-theme='dark'] {
-  --bg: #111213;
-  --surface: #1a1b1d;
-  --surface-2: #242629;
-  --ink: #ececed;
-  --ink-2: #b4b7bb;
-  --ink-3: #8f9399;
-  --hairline: #2a2c2f;
-  --hairline-strong: #4a4d52;
-  --accent: #ececed;
-  --on-accent: #111213;
+  --bg: #10172b;
+  --surface: #192441;
+  --surface-2: #202f53;
+  --ink: #edf2ff;
+  --ink-2: #c4cfeb;
+  --ink-3: #aab9d9;
+  --hairline: #324365;
+  --hairline-strong: #6279a4;
+  --accent: #a9bcff;
+  --on-accent: #10172b;
   --series-1: #4fc1b8;
   --peak: #ff7a4a;
-  --focus: #ececed;
+  --focus: #edf2ff;
   --good: #3fb871;
   --good-ink: #6fd396;
   --bad: #ef5b4f;
@@ -123,9 +122,9 @@
   --k-output-bg: #15301a;
   --k-eval: #e8b85a;
   --k-eval-bg: #33260c;
-  --k-on-ink: #111213;
+  --k-on-ink: #10172b;
   --film: #2c2e31;
-  --on-film: #ececed;
+  --on-film: #edf2ff;
   --on-film-2: #a3a7ad;
   color-scheme: dark;
 }
@@ -200,9 +199,9 @@ a {
   display: flex;
   flex-direction: column;
   gap: 32px;
-  max-width: 960px;
+  max-width: 1170px;
   margin-inline: auto;
-  padding-block: 24px 48px;
+  padding-block: 0 48px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
@@ -213,78 +212,19 @@ main {
   gap: 40px;
 }
 
-/* Header = the edge of a film strip: dark base, small sprocket holes, edge print (name + frame counter) in mono. */
 .top {
-  --holes: repeating-linear-gradient(90deg, transparent 0 8px, var(--bg) 8px 16px, transparent 16px 24px);
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 20px 16px;
-  border-radius: 3px;
-  background:
-    var(--holes) 0 5px / 100% 6px no-repeat,
-    var(--holes) 0 calc(100% - 5px) / 100% 6px no-repeat,
-    var(--film);
-  color: var(--on-film);
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--hairline);
 }
-
-.brand {
-  margin: 0;
-  font: 600 var(--step--1) var(--font-mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.brand a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.frame-count {
-  margin-inline-end: auto;
-  font: var(--step--1) var(--font-mono);
-  color: var(--on-film-2);
-}
-
-@media (max-width: 600px) {
-  /* At 320 px name + counter + both language buttons are wider than the strip: the buttons take a second row. */
-  .top {
-    flex-wrap: wrap;
-    gap: 10px;
-    padding-inline: 12px;
-  }
-  .brand {
-    letter-spacing: 0.06em;
-  }
-}
-
-.brand,
-.frame-count,
-.top .lang button {
-  white-space: nowrap;
-}
-
-/* Wrapped onto its own row at 320 px, the language group still sits at the right edge. */
-.top .lang {
-  margin-inline-start: auto;
-}
-
-/* --focus is the film colour in light mode: on the strip the ring must be the light print colour. */
-.top :focus-visible {
-  outline-color: var(--on-film);
-}
-
-.top .lang button {
-  border-color: var(--on-film-2);
-  background: transparent;
-  color: var(--on-film);
-}
-
-.top .lang button[aria-pressed='true'] {
-  border-color: var(--on-film);
-  background: var(--on-film);
-  color: var(--film);
-}
+.brand a { display:flex; gap:9px; align-items:center; color:var(--ink); font-weight:750; text-decoration:none }
+.brand svg, .frame-count { color:var(--accent) }
+.frame-count { font: var(--step--1) var(--font-mono) }
+.top .lang { margin-inline-start:auto }
+#theme { display:grid; place-items:center; width:36px; height:36px; cursor:pointer; background:var(--surface); color:var(--accent); border:1px solid var(--hairline); border-radius:var(--radius) }
 
 .lang,
 .seg {
@@ -340,7 +280,7 @@ main {
 }
 
 .panel {
-  --crop: 10px;
+  border-radius: 12px;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -350,24 +290,7 @@ main {
   border: 1px solid var(--hairline);
 }
 
-/* Each panel is a print on the light table: crop marks just outside its four corners. */
-.panel::before {
-  content: '';
-  position: absolute;
-  inset: calc(-1 * var(--crop) - 1px);
-  pointer-events: none;
-  --m: var(--hairline-strong);
-  background:
-    linear-gradient(var(--m), var(--m)) 0 var(--crop) / var(--crop) 1px,
-    linear-gradient(var(--m), var(--m)) var(--crop) 0 / 1px var(--crop),
-    linear-gradient(var(--m), var(--m)) 100% var(--crop) / var(--crop) 1px,
-    linear-gradient(var(--m), var(--m)) calc(100% - var(--crop)) 0 / 1px var(--crop),
-    linear-gradient(var(--m), var(--m)) 0 calc(100% - var(--crop)) / var(--crop) 1px,
-    linear-gradient(var(--m), var(--m)) var(--crop) 100% / 1px var(--crop),
-    linear-gradient(var(--m), var(--m)) 100% calc(100% - var(--crop)) / var(--crop) 1px,
-    linear-gradient(var(--m), var(--m)) calc(100% - var(--crop)) 100% / 1px var(--crop);
-  background-repeat: no-repeat;
-}
+
 
 /* Pixel ruler along the top edge: a tick every 8 px, a long tick every 64 px. */
 .panel::after {
@@ -902,27 +825,21 @@ td.num {
   max-width: 62ch;
   margin-top: 12px;
 }
-/* The overview is a strip of film: frames on a dark base, sprocket holes punched through to the table above and below. */
 .ov-grid {
-  --holes: repeating-linear-gradient(90deg, transparent 0 10px, var(--bg) 10px 22px, transparent 22px 34px);
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 10px;
-  margin: 24px 0 0;
-  padding: 30px 10px;
-  list-style: none;
-  background:
-    var(--holes) 0 10px / 100% 10px no-repeat,
-    var(--holes) 0 calc(100% - 10px) / 100% 10px no-repeat,
-    var(--film);
-  border-radius: 3px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));
+  list-style:none;
+  gap:1px;
+  padding:1px;
+  margin:24px 0;
+  background:var(--hairline);
 }
 .ov-card {
   display: grid;
   gap: 4px;
   height: 100%;
   padding: 16px;
-  border-top: 4px solid var(--k);
+  align-content:start;
   background: var(--surface);
   color: var(--ink);
   text-decoration: none;

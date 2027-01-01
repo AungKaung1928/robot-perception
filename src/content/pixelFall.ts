@@ -141,3 +141,8 @@ export const STEP_CHAPTER = (step: StepId, paint: Paint): ChapterId | null =>
 export const STEP_KIND: Record<StepId, NodeKind> = {
   picture: 'pixels', cells: 'pixels', scores: 'learned', peaks: 'decode', boxes: 'learned', camera: 'optics', fall: 'output', check: 'eval',
 }
+
+export const views = {
+  en: ['Ray journey', 'Inspect', 'Paint switch', 'All 8 steps'],
+  ja: ['光線を追う', '検出結果', '塗装の比較', '全8ステップ'],
+}

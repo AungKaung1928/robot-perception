@@ -186,6 +186,10 @@ checksOf: try {
   // Pixel Fall on the overview: plays on its own, arrows on its scrubber walk the steps, new paint changes the count of peaks.
   const fall = `document.querySelector('.fall-stage')?.dataset`
   await open('#/')
+  await until('Ray journey', () => js('!!document.getElementById("ray-check")'))
+  await js('document.getElementById("ray-check").click()')
+  report('Ray journey reaches the measured error', await js('document.querySelector(".lab-info strong").textContent === "40.9 mm"') ? [] : ['wrong largest error'])
+  await js('document.getElementById("view-3").click()')
   await until('Pixel Fall', () => js(`!!document.querySelector('.fall-marks')`))
   await until('Pixel Fall to move on its own', () => js(`Number(${fall}.pos) > 0`))
   await js(`document.getElementById('fall-play').click()`)

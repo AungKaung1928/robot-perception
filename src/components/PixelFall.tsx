@@ -1,6 +1,7 @@
+import { RayLab } from './RayLab'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import { PIXEL_FALL_SOURCE, STEP_CHAPTER, STEP_KIND, STEP_TEXT, TABLE, facts } from '../content/pixelFall'
+import { views, PIXEL_FALL_SOURCE, STEP_CHAPTER, STEP_KIND, STEP_TEXT, TABLE, facts } from '../content/pixelFall'
 import type { Paint, Walkthrough } from '../content/pixelFall'
 import { KIND_LABEL } from '../content/pipeline'
 import { useLang } from '../i18n'
@@ -47,6 +48,7 @@ export function PixelFall({ labels }: { labels: Record<ChapterId, string> }) {
     }
   }, [])
   const cam = useMemo(() => (d ? robotCamera(d.camera, d.size) : null), [d])
+  const [view, setView] = useState(() => new URLSearchParams(location.search).get('view') === 'steps' ? 3 : 0)
   const [scene, setScene] = useState(0)
   const [paint, setPaint] = useState<Paint>('plain')
 
@@ -62,7 +64,7 @@ export function PixelFall({ labels }: { labels: Record<ChapterId, string> }) {
   }, [])
   const [flat, setFlat] = useState(false)
   const slow = useRef(0)
-  const ready = !!d
+  const ready = !!d && view === 3
   useEffect(() => {
     if (!ready || (!playing && glide === null)) return
     let last = performance.now()
@@ -131,7 +133,11 @@ export function PixelFall({ labels }: { labels: Record<ChapterId, string> }) {
         <p>{T.intro}</p>
         <a id="home-start" className="start" href={`#/${CHAPTER_IDS[0]}`}>{T.start} →</a>
       </div>
-      <div className="fall-room" role="group" aria-label={T.fig}>
+      <div className="view-switch" role="group" aria-label={T.fig}>
+        {views[lang].map((label,i) => <button key={i} id={`view-${i}`} aria-pressed={view===i} onClick={()=>setView(i)}>{label}</button>)}
+      </div>
+      <div className="fall-room" role="group" aria-label={views[lang][view]}>
+        {view !== 3 ? (d && s && <RayLab key={view+'-'+scene} data={d} scene={s} view={view}/>) : <>
         <div className="fall-stage" data-step={step} data-pos={pos.toFixed(2)}>
           {d && cam && s ? <MotionStage d={d} s={s} paint={paint} cam={cam} pos={flat ? Math.round(pos) : pos} /> : <p className="fall-loading">{T.loading}</p>}
         </div>
@@ -169,6 +175,7 @@ export function PixelFall({ labels }: { labels: Record<ChapterId, string> }) {
             ))}
           </ol>
         </div>
+        </>}
         <div className="fall-pick">
           <div role="group" aria-label={T.picture} className="fall-sheet">
             <span className="fall-label">{T.picture}</span>
@@ -178,17 +185,17 @@ export function PixelFall({ labels }: { labels: Record<ChapterId, string> }) {
               </button>
             ))}
           </div>
-          <div role="group" aria-label={T.paint} className="fall-paint">
+          {view === 3 && <div role="group" aria-label={T.paint} className="fall-paint">
             <span className="fall-label">{T.paint}</span>
             <span className="seg">
               {(['plain', 'painted'] as const).map((p) => (
                 <button key={p} id={`fall-${p}`} type="button" aria-pressed={p === paint} onClick={() => setPaint(p)}>{T[p]}</button>
               ))}
             </span>
-          </div>
+          </div>}
         </div>
       </div>
-      {flat && <p className="fall-note">{T.still}</p>}
+      {view === 3 && flat && <p className="fall-note">{T.still}</p>}
       <p className="fall-note">
         {T.all} <a href={`https://github.com/${PIXEL_FALL_SOURCE.repo}/blob/${PIXEL_FALL_SOURCE.commit}/${PIXEL_FALL_SOURCE.path}#from-box-to-table-position-measured-2026-12-23`}>{T.source}</a>
       </p>

@@ -1,3 +1,4 @@
+import { Theme } from './components/Theme'
 import { useEffect, useState } from 'react'
 import { BoxChapter } from './BoxChapter'
 import { CameraChapter } from './CameraChapter'
@@ -110,7 +111,7 @@ export default function App() {
     <LangContext.Provider value={lang}>
       <div className="page">
         <header className="top">
-          <p className="brand"><a id="home-link" href="#/">Robot Perception</a></p>
+          <p className="brand"><a id="home-link" href="#/"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M2 8V4h5m10 0h5v4M2 16v4h5m10 0h5v-4"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Robot Perception</a></p>
           {open && (
             <span className="frame-count num" aria-hidden="true">
               {String(CHAPTER_IDS.indexOf(open) + 1).padStart(2, '0')} / {String(CHAPTER_IDS.length).padStart(2, '0')}
@@ -123,6 +124,7 @@ export default function App() {
               </button>
             ))}
           </div>
+          <Theme ja={lang === 'ja'} />
         </header>
         {/* The home screen lists the chapters as cards, so the contents row is for chapter pages. */}
         {open && <nav aria-label={t.contents}>
